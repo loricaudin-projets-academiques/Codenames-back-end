@@ -19,3 +19,5 @@ sonarqube-check:
   only:
     - merge_requests
     - main
+
+  sonar.qualitygate.wait: true
