@@ -10,7 +10,7 @@ class StackOfCards:
     def shuffleCards(self) -> None:
         shuffle(self.stack)
     
-    def getCards(self, nbCards: int) -> "list[Card]":
+    def distributeCards(self, nbCards: int) -> "list[Card]":
         listCards: list[Card] = []
         for _ in range(nbCards):
             listCards.append(self.stack.pop(0))
