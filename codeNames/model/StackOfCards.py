@@ -11,6 +11,8 @@ class StackOfCards:
         shuffle(self.stack)
     
     def distributeCards(self, nbCards: int) -> "list[Card]":
+        assert len(self.stack) >= nbCards
+
         listCards: list[Card] = []
         for _ in range(nbCards):
             listCards.append(self.stack.pop(0))
