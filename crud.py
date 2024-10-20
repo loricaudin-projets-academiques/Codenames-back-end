@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from . import get_db
 from passlib.hash import sha256_crypt
 from datetime import datetime, timedelta
+from fastapi import FastAPI, HTTPException
 
 def create_user(db:Session, user:schemas.User):
     hashed_password = sha256_crypt.hash(user.password)
@@ -11,27 +12,34 @@ def create_user(db:Session, user:schemas.User):
         username = user.username,
         hashed_password = hashed_password
     )
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-    return db_user
+    try:
+        db.add(db_user)
+        db.commit()
+        db.refresh(db_user)
+        return db_user
+    except:
+        raise HTTPException(status_code=400, detail="Username already exist")
 
 def create_gamemodel(db:Session, username):
     db_gamemodel = models.GameModel(
         id_user = username,
         creation_date = datetime.today().date()
     )
-    db.add(db_gamemodel)
-    db.commit()
-    db.refresh(db_gamemodel)
-    return db_gamemodel
+    try:
+        db.add(db_gamemodel)
+        db.commit()
+        db.refresh(db_gamemodel)
+        return db_gamemodel
+    except:
+        raise HTTPException(status_code=400, detail="Username already exist")
 
 
 def create_card(db: Session, card: schemas.Card) :
     db_card = models.Card(
         word = card.word,
         type = card.type,
-        gamemodel = card.gamemodel
+        gamemodel = card.gamemodel,
+        id_association = card.id_association
     )
     db.add(db_card)
     db.commit()
@@ -55,6 +63,11 @@ def create_association(db: Session, association: schemas.Association):
         id_gamemodel = association.id_gamemodel,
         key_word = association.key_word,
     )
+    try:
+        get_game_model(db=db ,id_gameModel=association.id_gamemodel)
+    except:
+        raise HTTPException(status_code=404, detail="GameMedel not found")
+    
     db.add(db_association)
     db.commit()
     db.refresh(db_association)
@@ -63,8 +76,24 @@ def create_association(db: Session, association: schemas.Association):
 def get_association_by_id(db:Session, id_association:int):
     return db.query(models.Association).filter(models.Association.id_association == id_association).first()
 
-def get_user_by_id(db:Session, username:int):
+def get_association(db:Session, gameModel:int, key_word: str):
+    return db.query(models.Association).filter(models.Association.id_gamemodel == gameModel and models.Association.key_word == key_word).first()
+
+def get_user_by_id(db:Session, username:str):
     return db.query(models.User).filter(models.User.username == username).first()
+
+def get_card(db: Session, gameModel, idCard):
+    return db.query(models.Card).filter(models.Card.gamemodel == gameModel and models.Card.id_card == idCard).first()
+
+def get_game_model(db: Session, id_gameModel):
+    try :
+        return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gameModel).first()
+    except : 
+        raise ValueError()
+    
+def set_association_card(db: Session, idCard, gameModel, id_association):
+    return db.query(models.Card).filter(models.Card.gamemodel == gameModel and models.Card.id_card == idCard).\
+        update({"id_association": id_association}, synchronize_session='evaluate')
 
 def delete_association(db:Session, id_association:int) :
     db_association: schemas.Association = get_association_by_id(db=db, id_association=id_association)
