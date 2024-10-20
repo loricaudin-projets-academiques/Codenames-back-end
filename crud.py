@@ -1,20 +1,6 @@
 from . import schemas, models
-from sqlalchemy import update, or_, func
 from sqlalchemy.orm import Session
-from . import get_db
-from passlib.hash import sha256_crypt
-from datetime import datetime, timedelta
-
-def create_user(db:Session, user:schemas.User):
-    hashed_password = sha256_crypt.hash(user.password)
-    db_user = models.User(
-        username = user.username,
-        hashed_password = hashed_password
-    )
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-    return db_user
+from datetime import datetime
 
 def create_gamemodel(db:Session, username):
     db_gamemodel = models.GameModel(
