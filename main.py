@@ -26,3 +26,10 @@ def create_user(
     db: Session = Depends(get_db)
 ):
     return crud.create_user(db=db, user=user)
+
+@app.get("/statistics")
+def get_statistics(
+    db: Session = Depends(get_db)
+):
+    return db.query(models.Game)
+    
