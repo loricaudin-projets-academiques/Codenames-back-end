@@ -1,8 +1,10 @@
-from fastapi import Depends, FastAPI
+from datetime import timedelta
+from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from . import crud, models, schemas
+from . import crud, models, schemas, auth
 from .database import engine
 from .get_db import get_db
 
@@ -20,16 +22,36 @@ app.add_middleware(
 
 database = r"sql_app.db"
 
+@app.get("/users/me", response_model=schemas.User)
+def read_users_me(
+    current_user: schemas.User = Depends(auth.get_current_user)
+):
+    return current_user
+
+@app.post("/token", response_model=schemas.Token)
+def login_for_access_token(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
+    user = auth.authenticate_user(db=db, username=form_data.username, password=form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Mauvais mot de passe ou nom d'utilisateur",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+    access_token_expires = timedelta(minutes=int(auth.ACCESS_TOKEN_EXPIRE_MINUTES))
+    access_token = auth.create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return {
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
+
 @app.post("/register/", response_model=schemas.UserResponse)
 def create_user(
-    user: schemas.User,
+    user: schemas.UserPersonalInfo,
     db: Session = Depends(get_db)
 ):
-    return crud.create_user(db=db, user=user)
-
-@app.get("/statistics")
-def get_statistics(
-    db: Session = Depends(get_db)
-):
-    return db.query(models.Game)
-    
+    return auth.create_user(db=db, user=user)
