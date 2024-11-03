@@ -1,3 +1,4 @@
+from sqlite3 import Date
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -26,3 +27,29 @@ def create_user(
     db: Session = Depends(get_db)
 ):
     return crud.create_user(db=db, user=user)
+
+@app.post("/statistics/add", response_model=schemas.Game)
+def add_statistics(
+    game: schemas.Game,
+    db: Session = Depends(get_db)
+):
+    new_stat = models.Game(
+        id_game = game.id_game,
+        id_gamemodel = game.id_gamemodel,
+        username = game.username,
+        nb_rounds = game.nb_rounds,
+        date = Date(2024, 11, 3),
+        won = game.won
+    )
+    
+    db.add(new_stat)
+    db.commit()
+    db.refresh(new_stat)
+    return new_stat
+
+@app.get("/statistics")
+def get_statistics(
+    db: Session = Depends(get_db)
+):
+    return db.query(models.Game).all()
+    

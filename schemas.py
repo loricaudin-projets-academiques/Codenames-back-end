@@ -30,9 +30,12 @@ class Card(BaseModel):
     gamemodel: GameModel
 
 class Game(BaseModel):
-    id_user: int
+    id_game: int
     id_gamemodel: int
+    username: str
     nb_rounds: int
+    date: datetime.date
+    won: int
 
 class Association(BaseModel):
     id_gamemodel: int
