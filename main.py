@@ -64,14 +64,14 @@ def create_user(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-@app.get("new_model", response_model=schemas.GameModel)
+@app.get("/new_model", response_model=schemas.GameModel)
 def create_gamemodel(
     current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
     return crud.create_gamemodel(db=db, username=current_user.username)
 
-@app.get("some_words", response_model=List[schemas.Word])
+@app.get("/some_words", response_model=List[schemas.Word])
 def get_some_words(
     db: Session = Depends(get_db)
 ):
