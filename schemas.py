@@ -8,8 +8,20 @@ class CardType(str, Enum):
     AGENTCARD = "AGENTCARD"
     ASSASSINGCARD = "ASSASSINGCARD"
 
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    username: str | None = None
+
 class User(BaseModel):
     username: str
+
+class UserInDB(User):
+    hashed_password: str
+
+class UserPersonalInfo(User):
     password: str
 
 class UserResponse(BaseModel):
@@ -20,8 +32,9 @@ class Word(BaseModel):
     word: str
 
 class GameModel(BaseModel):
+    id_gamemodel: int
     name: str
-    id_user: int
+    username: str
     creation_date: datetime.date
 
 class Association(BaseModel):

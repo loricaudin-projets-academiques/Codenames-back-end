@@ -1,8 +1,11 @@
-from fastapi import Depends, FastAPI, HTTPException
+from datetime import timedelta
+from typing import List
+from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from . import crud, models, schemas
+from . import crud, models, schemas, auth
 from .database import engine
 from .get_db import get_db
 
@@ -20,12 +23,53 @@ app.add_middleware(
 
 database = r"sql_app.db"
 
-@app.post("/register/", response_model=schemas.UserResponse)
-def create_user(
-    user: schemas.User,
+@app.get("/users/me", response_model=schemas.User)
+def read_users_me(
+    current_user: schemas.User = Depends(auth.get_current_user)
+):
+    return current_user
+
+@app.post("/token", response_model=schemas.Token)
+def login_for_access_token(
+    form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
-    return crud.create_user(db=db, user=user)
+    user = auth.authenticate_user(db=db, username=form_data.username, password=form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Mauvais mot de passe ou nom d'utilisateur",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+    access_token_expires = timedelta(minutes=int(auth.ACCESS_TOKEN_EXPIRE_MINUTES))
+    access_token = auth.create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return {
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
+
+@app.post("/register/", response_model=schemas.UserResponse)
+def create_user(
+    user: schemas.UserPersonalInfo,
+    db: Session = Depends(get_db)
+):
+    try:
+        return auth.create_user(db=db, user=user)
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Le nom d'utilisateur est déjà pris",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+# @app.get("new_model", response_model=schemas.GameModel)
+# def create_gamemodel(
+#     current_user: schemas.User = Depends(auth.get_current_user),
+#     db: Session = Depends(get_db)
+# ):
+#     return crud.create_user(db=db, user=user)
 
 @app.get("/card/{groupModel}/{idCard}")
 def get_card(gameModel, idCard, db: Session = Depends(get_db)):
@@ -45,3 +89,9 @@ def create_association(association: schemas.Association, listcard, db: Session =
 @app.get("/{idgameModel}/associations")
 def get_game_model_associations(idgameModel:int, db: Session = Depends(get_db)):
     crud.get_associations_game_model(id_gameModel=idgameModel, db=db)
+
+@app.get("some_words", response_model=List[schemas.Word])
+def get_some_words(
+    db: Session = Depends(get_db)
+):
+    return crud.get_words(db=db)
