@@ -33,7 +33,6 @@ class Word(BaseModel):
 
 class GameModel(BaseModel):
     id_gamemodel: int
-    name: str
     username: str
     creation_date: datetime.date
 
