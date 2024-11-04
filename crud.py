@@ -63,3 +63,23 @@ def delete_user_by_id(db, username:str):
     db.delete(db_user)
     db.commit()
     return db_user
+
+def create_gamemodel(db: Session, username: str):
+    gameModel = models.GameModel(
+        username = username,
+        creation_date = datetime.now()
+    )
+    words = get_all_words()
+    words.flush()
+    words = words[0:25]
+    for word in words:
+        card = models.Card(
+            word = word
+        )
+    db.add(gameModel)
+    db.commit()
+    return gameModel
+
+def get_words(db: Session):
+    words = db.query(models.Word.word).all()
+    return words

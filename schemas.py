@@ -32,7 +32,8 @@ class Word(BaseModel):
     word: str
 
 class GameModel(BaseModel):
-    id_user: int
+    id_gamemodel: int
+    username: int
     creation_date: datetime.date
 
 class Card(BaseModel):

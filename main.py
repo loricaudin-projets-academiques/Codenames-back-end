@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import List
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
@@ -54,4 +55,24 @@ def create_user(
     user: schemas.UserPersonalInfo,
     db: Session = Depends(get_db)
 ):
-    return auth.create_user(db=db, user=user)
+    try:
+        return auth.create_user(db=db, user=user)
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Le nom d'utilisateur est déjà pris",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+@app.get("new_model", response_model=schemas.GameModel)
+def create_gamemodel(
+    current_user: schemas.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    return crud.create_gamemodel(db=db, username=current_user.username)
+
+@app.get("some_words", response_model=List[schemas.Word])
+def get_some_words(
+    db: Session = Depends(get_db)
+):
+    return crud.get_words(db=db)
