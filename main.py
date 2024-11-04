@@ -38,7 +38,10 @@ def get_association(gameModel, key_word):
 @app.post("/")
 def create_association(association: schemas.Association, listcard, db: Session = Depends(get_db)):
     crud.create_association(db=db, association=association)
-    id_association = crud.get_association(gameModel=association.id_gamemodel).id_association
+    id_association = crud.get_association(gameModel=association.id_gamemodel, key_word=association.key_word).id_association
     for i in range(len(listcard)):
         crud.set_association_card(db=db, gameModel=association.id_gamemodel, idCard=listcard[i], id_association=id_association)
 
+@app.get("/{idgameModel}/associations")
+def get_game_model_associations(idgameModel:int, db: Session = Depends(get_db)):
+    crud.get_associations_game_model(id_gameModel=idgameModel, db=db)

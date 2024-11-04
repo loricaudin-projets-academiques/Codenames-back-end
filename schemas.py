@@ -20,6 +20,7 @@ class Word(BaseModel):
     word: str
 
 class GameModel(BaseModel):
+    name: str
     id_user: int
     creation_date: datetime.date
 

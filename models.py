@@ -13,6 +13,7 @@ class Word(Base):
 class GameModel(Base):
     __tablename__ = "gamemodels"
     id_gamemodel = Column(Integer, primary_key=True, autoincrement=True, unique=True)
+    name = Column(String)
     username = Column(Integer, ForeignKey("users.username"))
     creation_date = Column(Date)
 

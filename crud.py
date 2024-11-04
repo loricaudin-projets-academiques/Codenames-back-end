@@ -77,13 +77,13 @@ def get_association_by_id(db:Session, id_association:int):
     return db.query(models.Association).filter(models.Association.id_association == id_association).first()
 
 def get_association(db:Session, gameModel:int, key_word: str):
-    return db.query(models.Association).filter(models.Association.id_gamemodel == gameModel and models.Association.key_word == key_word).first()
+    return db.query(models.Association).filter(db.and_(models.Association.id_gamemodel == gameModel,  models.Association.key_word == key_word)).first()
 
 def get_user_by_id(db:Session, username:str):
     return db.query(models.User).filter(models.User.username == username).first()
 
 def get_card(db: Session, gameModel, idCard):
-    return db.query(models.Card).filter(models.Card.gamemodel == gameModel and models.Card.id_card == idCard).first()
+    return db.query(models.Card).filter(db.and_(models.Card.gamemodel == gameModel, models.Card.id_card == idCard)).first()
 
 def get_game_model(db: Session, id_gameModel):
     try :
@@ -91,8 +91,14 @@ def get_game_model(db: Session, id_gameModel):
     except : 
         raise ValueError()
     
+def get_associations_game_model(db: Session, id_gameModel):
+    try:
+        return db.query(models.Association.id_association).filter(models.Association.id_gamemodel == id_gameModel).all()
+    except:
+        return ValueError()
+    
 def set_association_card(db: Session, idCard, gameModel, id_association):
-    return db.query(models.Card).filter(models.Card.gamemodel == gameModel and models.Card.id_card == idCard).\
+    return db.query(models.Card).filter(db.and_(models.Card.gamemodel == gameModel, models.Card.id_card == idCard)).\
         update({"id_association": id_association}, synchronize_session='evaluate')
 
 def delete_association(db:Session, id_association:int) :
