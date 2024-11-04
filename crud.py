@@ -1,5 +1,7 @@
 import random
 from typing import List
+
+from sqlalchemy import Null
 from . import schemas, models
 from sqlalchemy.orm import Session
 from datetime import datetime
@@ -71,15 +73,10 @@ def create_gamemodel(db: Session, username: str):
         username = username,
         creation_date = datetime.now()
     )
-    words = get_words()
-    words.flush()
-    words = words[0:25]
-    for word in words:
-        card = models.Card(
-            word = word
-        )
     db.add(gameModel)
     db.commit()
+    words = get_words(db)
+    cards = create_cards_from_words(db, words, gameModel.id_gamemodel)
     return gameModel
 
 def get_words(db: Session):
@@ -87,3 +84,16 @@ def get_words(db: Session):
     random.shuffle(words)
     selected_words = words[0:25]
     return selected_words
+
+def create_cards_from_words(db: Session, words: List[schemas.Word], gamemodelId: int):
+    cards = []
+    for word in words:
+        card = models.Card(
+            word = word.word,
+            type = "KEYCARD",
+            gamemodel = gamemodelId
+        )
+        db.add(card)
+        db.commit()
+        cards.append(card)
+    return cards
