@@ -77,7 +77,13 @@ def create_gamemodel(db: Session, username: str):
     db.commit()
     words = get_words(db)
     cards = create_cards_from_words(db, words, gameModel.id_gamemodel)
-    return gameModel
+    gameModelWithCards = schemas.GameModelWithCards(
+        id_gamemodel=gameModel.id_gamemodel,
+        username=gameModel.username,
+        creation_date=gameModel.creation_date,
+        cards=cards
+    )
+    return gameModelWithCards
 
 def get_words(db: Session):
     words = db.query(models.Word.word).all()
@@ -87,13 +93,29 @@ def get_words(db: Session):
 
 def create_cards_from_words(db: Session, words: List[schemas.Word], gamemodelId: int):
     cards = []
+    agentsRemaining = 7
+    assassingAssigned = False
     for word in words:
+        if not assassingAssigned:
+            type = "ASSASSINGCARD"
+            assassingAssigned = True
+        elif agentsRemaining > 0:
+            type = "AGENTCARD"
+            agentsRemaining -= 1
+        else:
+            type = "KEYCARD"
         card = models.Card(
             word = word.word,
-            type = "KEYCARD",
+            type = type,
             gamemodel = gamemodelId
         )
         db.add(card)
         db.commit()
-        cards.append(card)
+        cards.append(schemas.Card(
+            id_card=card.id_card,
+            word=card.word,
+            type=card.type,
+            gamemodel=card.gamemodel,
+            id_association=card.id_association
+        ))
     return cards

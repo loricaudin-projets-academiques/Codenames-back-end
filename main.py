@@ -64,7 +64,7 @@ def create_user(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-@app.get("/new_model", response_model=schemas.GameModel)
+@app.get("/new_model", response_model=schemas.GameModelWithCards)
 def create_gamemodel(
     current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
