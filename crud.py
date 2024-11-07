@@ -1,3 +1,5 @@
+import random
+from typing import List
 from . import schemas, models
 from sqlalchemy.orm import Session
 from . import get_db
@@ -117,7 +119,7 @@ def create_gamemodel(db: Session, username: str):
         username = username,
         creation_date = datetime.now()
     )
-    words = get_all_words()
+    words = get_words()
     words.flush()
     words = words[0:25]
     for word in words:
@@ -130,4 +132,6 @@ def create_gamemodel(db: Session, username: str):
 
 def get_words(db: Session):
     words = db.query(models.Word.word).all()
-    return words
+    random.shuffle(words)
+    selected_words = words[0:25]
+    return selected_words
