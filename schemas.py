@@ -31,20 +31,24 @@ class UserResponse(BaseModel):
 class Word(BaseModel):
     word: str
 
-class Card(BaseModel):
-    id_card: int
+class CardDisplayed(BaseModel):
     word: str
+
+class CardInDb(CardDisplayed):
     type: CardType
     gamemodel: int
-    id_association: int | None
 
 class GameModel(BaseModel):
     id_gamemodel: int
+    title: str
     username: str
     creation_date: datetime.date
 
 class GameModelWithCards(GameModel):
-    cards: list[Card]
+    cards: list[CardDisplayed]
+
+class GameModelWithCardsVisible(GameModel):
+    cards: list[CardInDb]
 
 class Game(BaseModel):
     id_user: int
