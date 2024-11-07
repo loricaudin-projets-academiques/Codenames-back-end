@@ -77,3 +77,24 @@ def delete_user_by_id(db, username:str):
     db.delete(db_user)
     db.commit()
     return db_user
+
+def get_nb_game_by_username(db: Session, username: str) -> int:
+    nbGames = db.query(models.Game).filter(models.Game.username == username).count()
+    return nbGames
+
+def get_percentage_success_by_username(db: Session, username: str) -> int:
+    nbSuccess = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).count()
+    nbFailed = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 0).count()
+    percentageSuccess = (nbSuccess * 100) // (nbSuccess + nbFailed)
+    return percentageSuccess
+
+def get_avg_nb_rounds_by_username(db: Session, username: str) -> int:
+    listGamesUser = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).all()
+    avgNbRounds = 0
+
+    if len(listGamesUser) > 0:
+        for game in listGamesUser:
+            avgNbRounds = avgNbRounds + game.nb_rounds
+        avgNbRounds = avgNbRounds // len(listGamesUser)
+
+    return avgNbRounds

@@ -28,8 +28,33 @@ def create_user(
 ):
     return crud.create_user(db=db, user=user)
 
-@app.post("/statistics/add", response_model=schemas.Game)
-def add_statistics(
+@app.get("/statistics")
+def get_history(
+    user: str,
+    db: Session = Depends(get_db)
+):
+    nbGames = crud.get_nb_game_by_username(db=db, username=user)
+    percentageSuccess = crud.get_percentage_success_by_username(db=db, username=user)
+    avgNbRounds = crud.get_avg_nb_rounds_by_username(db=db, username=user)
+
+    statistics = {
+        "username": user,
+        "nbGames": nbGames,
+        "percentageSuccess": percentageSuccess,
+        "avgNbRounds": avgNbRounds
+    }
+    return statistics
+
+@app.get("/history")
+def get_history(
+    db: Session = Depends(get_db)
+):
+    history = db.query(models.Game).all()
+    history.reverse()
+    return history
+
+@app.post("/history/add", response_model=schemas.Game)
+def add_history(
     game: schemas.Game,
     db: Session = Depends(get_db)
 ):
@@ -46,10 +71,3 @@ def add_statistics(
     db.commit()
     db.refresh(new_stat)
     return new_stat
-
-@app.get("/statistics")
-def get_statistics(
-    db: Session = Depends(get_db)
-):
-    return db.query(models.Game).all()
-    
