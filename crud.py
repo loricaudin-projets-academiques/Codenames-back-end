@@ -9,35 +9,7 @@ from passlib.hash import sha256_crypt
 from datetime import datetime, timedelta
 from fastapi import FastAPI, HTTPException
 
-def create_user(db:Session, user:schemas.User):
-    hashed_password = sha256_crypt.hash(user.password)
-    db_user = models.User(
-        username = user.username,
-        hashed_password = hashed_password
-    )
-    try:
-        db.add(db_user)
-        db.commit()
-        db.refresh(db_user)
-        return db_user
-    except:
-        raise HTTPException(status_code=400, detail="Username already exist")
-    
-def create_gamemodel(db:Session, username):
-    db_gamemodel = models.GameModel(
-        id_user = username,
-        creation_date = datetime.today().date()
-    )
-    try:
-        db.add(db_gamemodel)
-        db.commit()
-        db.refresh(db_gamemodel)
-        return db_gamemodel
-    except:
-        raise HTTPException(status_code=400, detail="Username already exist")
-
-
-def create_card(db: Session, card: schemas.Card) :
+def create_card(db: Session, card: schemas.CardInDb) :
     db_card = models.Card(
         word = card.word,
         type = card.type,
@@ -116,22 +88,27 @@ def delete_user_by_id(db, username:str):
     db.commit()
     return db_user
 
-def create_gamemodel(db: Session, username: str):
+def create_gamemodel(db: Session, username: str, title: str):
     gameModel = models.GameModel(
         username = username,
+        title = title,
         creation_date = datetime.now()
     )
     db.add(gameModel)
     db.commit()
     words = get_words(db)
     cards = create_cards_from_words(db, words, gameModel.id_gamemodel)
-    gameModelWithCards = schemas.GameModelWithCards(
+    gameModelWithCards = schemas.GameModelWithCardsVisible(
         id_gamemodel=gameModel.id_gamemodel,
+        title=gameModel.title,
         username=gameModel.username,
         creation_date=gameModel.creation_date,
         cards=cards
     )
     return gameModelWithCards
+
+def get_gamemodel(db: Session, id_gamemodel: int):
+    return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
 
 def get_words(db: Session):
     words = db.query(models.Word.word).all()
@@ -152,18 +129,29 @@ def create_cards_from_words(db: Session, words: List[schemas.Word], gamemodelId:
             agentsRemaining -= 1
         else:
             type = "KEYCARD"
-        card = models.Card(
+        card = schemas.CardInDb(
             word = word.word,
             type = type,
             gamemodel = gamemodelId
         )
-        db.add(card)
-        db.commit()
-        cards.append(schemas.Card(
-            id_card=card.id_card,
-            word=card.word,
-            type=card.type,
-            gamemodel=card.gamemodel,
-            id_association=card.id_association
-        ))
+        create_card(db, card)
+        cards.append(card)
+    random.shuffle(cards)
     return cards
+
+def delete_cards_by_gamemodel(db: Session, id_gamemodel: int):
+    cards = db.query(models.Card).filter(models.Card.gamemodel == id_gamemodel).all()
+    for card in cards:
+        db.delete(card)
+    db.commit()
+
+def delete_associations_by_gamemodel(db: Session, id_gamemodel: int):
+    associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gamemodel).all()
+    for association in associations:
+        db.delete(association)
+    db.commit()
+
+def delete_gamemodel(db: Session, id_gamemodel: int):
+    gamemodel = db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
+    db.delete(gamemodel)
+    db.commit()

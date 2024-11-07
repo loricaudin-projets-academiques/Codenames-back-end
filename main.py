@@ -90,15 +90,33 @@ def create_association(association: schemas.Association, listcard, db: Session =
 def get_game_model_associations(idgameModel:int, db: Session = Depends(get_db)):
     crud.get_associations_game_model(id_gameModel=idgameModel, db=db)
 
-@app.get("/new_model", response_model=schemas.GameModelWithCards)
+@app.get("/new_model", response_model=schemas.GameModelWithCardsVisible)
 def create_gamemodel(
+    title: str,
     current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    return crud.create_gamemodel(db=db, username=current_user.username)
+    return crud.create_gamemodel(db=db, username=current_user.username, title=title)
 
-@app.get("/some_words", response_model=List[schemas.Word])
-def get_some_words(
+@app.delete("/gamemodel")
+def delete_gamemodel(
+    id_gamemodel: int,
+    current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    return crud.get_words(db=db)
+    try:
+        gamemodel = crud.get_gamemodel(db, id_gamemodel)
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Le gamemodel n'existe pas"
+        )
+    if(gamemodel.username != current_user.username):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Vous ne pouvez supprimer que vos propres parties"
+        )
+    crud.delete_cards_by_gamemodel(db, id_gamemodel)
+    crud.delete_associations_by_gamemodel(db, id_gamemodel)
+    crud.delete_gamemodel(db, id_gamemodel)
+    
