@@ -31,6 +31,13 @@ class UserResponse(BaseModel):
 class Word(BaseModel):
     word: str
 
+class Card(BaseModel):
+    id_card: int
+    word: str
+    type: CardType
+    gamemodel: int
+    id_association: int | None
+
 class GameModel(BaseModel):
     id_gamemodel: int
     username: str
@@ -49,6 +56,9 @@ class Card(BaseModel):
     type: CardType
     gamemodel: GameModel
     id_association: Association
+
+class GameModelWithCards(GameModel):
+    cards: list[Card]
 
 class Game(BaseModel):
     id_user: int
