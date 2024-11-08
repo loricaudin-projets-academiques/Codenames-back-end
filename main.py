@@ -65,11 +65,11 @@ def create_user(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-@app.get("/card/{groupModel}/{word}", response_model=schemas.Card)
+@app.get("/card/{gameModel}/{word}", response_model=schemas.Card)
 def get_card(gameModel: int, word: str, db: Session = Depends(get_db)):
     return crud.get_card(db=db, gameModel=gameModel, word=word)
 
-@app.get("/association/{groupModel}/{key_word}")
+@app.get("/association/{gameModel}/{key_word}")
 def get_association(gameModel, key_word):
     return crud.get_association(gameModel=gameModel, key_word=key_word)
 
@@ -116,13 +116,13 @@ def get_game_model_associations(
     idgameModel:int,
     db: Session = Depends(get_db)
 ):
-    #try:
+    try:
         return crud.get_associations_game_model(id_gameModel=idgameModel, db=db, showCards=True)
-    # except:
-    #    raise HTTPException(
-    #        status_code=status.HTTP_404_NOT_FOUND,
-    #        detail="Le gamemodel n'existe pas"
-    #    )
+    except:
+       raise HTTPException(
+           status_code=status.HTTP_404_NOT_FOUND,
+           detail="Le gamemodel n'existe pas"
+       )
 
 @app.get("/new_model", response_model=schemas.GameModelWithCardsVisible)
 def create_gamemodel(
