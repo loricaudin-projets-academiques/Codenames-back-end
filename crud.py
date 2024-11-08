@@ -1,21 +1,13 @@
 import random
 from typing import List
+
+from sqlalchemy import and_
 from . import schemas, models
 from sqlalchemy.orm import Session
 from datetime import datetime
+from fastapi import HTTPException
 
-def create_gamemodel(db:Session, username):
-    db_gamemodel = models.GameModel(
-        id_user = username,
-        creation_date = datetime.today().date()
-    )
-    db.add(db_gamemodel)
-    db.commit()
-    db.refresh(db_gamemodel)
-    return db_gamemodel
-
-
-def create_card(db: Session, card: schemas.Card) :
+def create_card(db: Session, card: schemas.CardInDb):
     db_card = models.Card(
         word = card.word,
         type = card.type,
@@ -26,12 +18,13 @@ def create_card(db: Session, card: schemas.Card) :
     db.refresh(db_card)
     return db_card
 
-def create_game(db: Session, game:schemas.Game) :
+def create_game(db: Session, game:schemas.Game):
     db_game = models.Game(
-        username = game.id_user,
+        username = game.username,
         id_gamemodel = game.id_gamemodel,
-        nb_rouds = game.nb_rounds,
-        date = datetime.today().date()
+        nb_rounds = game.nb_rounds,
+        date = datetime.today().date(),
+        won = game.won
     )
     db.add(db_game)
     db.commit()
@@ -43,6 +36,11 @@ def create_association(db: Session, association: schemas.Association):
         id_gamemodel = association.id_gamemodel,
         key_word = association.key_word,
     )
+    try:
+        get_game_model(db=db ,id_gameModel=association.id_gamemodel)
+    except:
+        raise HTTPException(status_code=404, detail="GameModel not found")
+    
     db.add(db_association)
     db.commit()
     db.refresh(db_association)
@@ -51,8 +49,64 @@ def create_association(db: Session, association: schemas.Association):
 def get_association_by_id(db:Session, id_association:int):
     return db.query(models.Association).filter(models.Association.id_association == id_association).first()
 
-def get_user_by_id(db:Session, username:int):
+def get_association(db:Session, gameModel:int, key_word: str):
+    return db.query(models.Association).filter(db.and_(models.Association.id_gamemodel == gameModel,  models.Association.key_word == key_word)).first()
+
+def get_user_by_id(db:Session, username:str):
     return db.query(models.User).filter(models.User.username == username).first()
+
+def get_card(db: Session, gameModel: int, word: str):
+    return db.query(models.Card).filter(and_(models.Card.gamemodel == gameModel, models.Card.word == word)).first()
+
+def get_game_model(db: Session, id_gameModel):
+    try :
+        return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gameModel).first()
+    except : 
+        raise ValueError()
+    
+def get_associations_game_model(db: Session, id_gameModel: int, showCards: bool = False):
+    #try:
+        associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gameModel).all()
+        returnList = []
+        for asso in associations:
+            if(showCards):
+                cards = get_cards_by_association(db=db, id_association=asso.id_association)
+                returnList.append(schemas.AssociationWithCards(
+                    id_association=asso.id_association,
+                    key_word=asso.key_word,
+                    id_gamemodel=asso.id_gamemodel,
+                    cards=cards
+                ))
+            else:
+                count = db.query(models.Card).filter(models.Card.id_association == asso.id_association).count()
+                returnList.append(schemas.AssociationWithCount(
+                    id_association=asso.id_association,
+                    key_word=asso.key_word,
+                    id_gamemodel=asso.id_gamemodel,
+                    count=count
+                ))
+        return returnList
+    # except:
+    #    raise ValueError()
+
+def get_cards_by_association(db: Session, id_association: int):
+    cards = db.query(models.Card).filter(models.Card.id_association == id_association).all()
+    returned_cards = []
+    for card in cards:
+        returned_cards.append(schemas.CardDisplayed(
+            word=card.word,
+        ))
+    return returned_cards
+
+def set_association_card(db: Session, word, gameModel, id_association):
+    db.query(models.Card).filter(and_(models.Card.gamemodel == gameModel, models.Card.word == word)).\
+        update({"id_association": id_association}, synchronize_session='evaluate')
+    db.commit()
+
+def reset_cards_association(db: Session, id_association: int):
+    db.query(models.Card).filter(models.Card.id_association == id_association).\
+        update({"id_association": None}, synchronize_session="evaluate")
+    db.commit()
 
 def delete_association(db:Session, id_association:int) :
     db_association: schemas.Association = get_association_by_id(db=db, id_association=id_association)
@@ -66,24 +120,86 @@ def delete_user_by_id(db, username:str):
     db.commit()
     return db_user
 
-def create_gamemodel(db: Session, username: str):
+def create_gamemodel(db: Session, username: str, title: str):
     gameModel = models.GameModel(
         username = username,
+        title = title,
         creation_date = datetime.now()
     )
-    words = get_words()
-    words.flush()
-    words = words[0:25]
-    for word in words:
-        card = models.Card(
-            word = word
-        )
     db.add(gameModel)
     db.commit()
-    return gameModel
+    words = get_words(db)
+    cards = create_cards_from_words(db, words, gameModel.id_gamemodel)
+    gameModelWithCards = schemas.GameModelWithCardsVisible(
+        id_gamemodel=gameModel.id_gamemodel,
+        title=gameModel.title,
+        username=gameModel.username,
+        creation_date=gameModel.creation_date,
+        cards=cards
+    )
+    return gameModelWithCards
+
+def get_gamemodel(db: Session, id_gamemodel: int):
+    return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
 
 def get_words(db: Session):
     words = db.query(models.Word.word).all()
     random.shuffle(words)
     selected_words = words[0:25]
     return selected_words
+
+def create_cards_from_words(db: Session, words: List[schemas.Word], gamemodelId: int):
+    cards = []
+    agentsRemaining = 7
+    assassingAssigned = False
+    for word in words:
+        if not assassingAssigned:
+            type = "ASSASSINGCARD"
+            assassingAssigned = True
+        elif agentsRemaining > 0:
+            type = "AGENTCARD"
+            agentsRemaining -= 1
+        else:
+            type = "KEYCARD"
+        card = schemas.CardInDb(
+            word = word.word,
+            type = type,
+            gamemodel = gamemodelId
+        )
+        create_card(db, card)
+        cards.append(card)
+    random.shuffle(cards)
+    return cards
+
+def delete_cards_by_gamemodel(db: Session, id_gamemodel: int):
+    cards = db.query(models.Card).filter(models.Card.gamemodel == id_gamemodel).all()
+    for card in cards:
+        db.delete(card)
+    db.commit()
+
+def delete_associations_by_gamemodel(db: Session, id_gamemodel: int):
+    associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gamemodel).all()
+    for association in associations:
+        db.delete(association)
+    db.commit()
+
+def delete_gamemodel(db: Session, id_gamemodel: int):
+    gamemodel = db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
+    db.delete(gamemodel)
+    db.commit()
+
+def get_gamemodel_cards(db: Session, id_gamemodel: int):
+    gamemodel = db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
+    cards = db.query(models.Card).filter(models.Card.gamemodel == id_gamemodel).all()
+    cardsWord: list[schemas.CardDisplayed] = []
+    for card in cards:
+        cardsWord.append(schemas.CardDisplayed(
+            word = card.word
+        ))
+    return schemas.GameModelWithCards(
+        id_gamemodel = gamemodel.id_gamemodel,
+        title = gamemodel.title,
+        username = gamemodel.username,
+        creation_date= gamemodel.creation_date,
+        cards = cardsWord
+    )

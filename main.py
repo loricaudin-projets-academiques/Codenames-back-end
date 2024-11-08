@@ -1,4 +1,5 @@
 from datetime import timedelta
+import datetime
 from typing import List
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -64,15 +65,120 @@ def create_user(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-@app.get("/new_model", response_model=schemas.GameModel)
+@app.get("/card/{groupModel}/{word}", response_model=schemas.Card)
+def get_card(gameModel: int, word: str, db: Session = Depends(get_db)):
+    return crud.get_card(db=db, gameModel=gameModel, word=word)
+
+@app.get("/association/{groupModel}/{key_word}")
+def get_association(gameModel, key_word):
+    return crud.get_association(gameModel=gameModel, key_word=key_word)
+
+@app.post("/association", response_model=schemas.Association)
+def create_association(
+    association: schemas.Association,
+    cards: list[schemas.CardInDb],
+    db: Session = Depends(get_db)
+):
+    created_association = crud.create_association(db=db, association=association)
+    for card in cards:
+        crud.set_association_card(db=db, gameModel=association.id_gamemodel, word=card.word, id_association=created_association.id_association)
+    return created_association
+
+@app.delete("/association")
+def delete_association(
+    id_association: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.reset_cards_association(db=db, id_association=id_association)
+        crud.delete_association(db=db, id_association=id_association)
+    except:
+        raise HTTPException(
+           status_code=status.HTTP_404_NOT_FOUND,
+           detail="L'association n'existe pas"
+       )
+
+@app.get("/{idgameModel}/associations", response_model=list[schemas.AssociationWithCount])
+def get_game_model_associations(
+    idgameModel:int,
+    db: Session = Depends(get_db)
+):
+    try:
+        return crud.get_associations_game_model(id_gameModel=idgameModel, db=db)
+    except:
+       raise HTTPException(
+           status_code=status.HTTP_404_NOT_FOUND,
+           detail="Le gamemodel n'existe pas"
+       )
+    
+@app.get("/{idgameModel}/resume_associations", response_model=list[schemas.AssociationWithCards])
+def get_game_model_associations(
+    idgameModel:int,
+    db: Session = Depends(get_db)
+):
+    #try:
+        return crud.get_associations_game_model(id_gameModel=idgameModel, db=db, showCards=True)
+    # except:
+    #    raise HTTPException(
+    #        status_code=status.HTTP_404_NOT_FOUND,
+    #        detail="Le gamemodel n'existe pas"
+    #    )
+
+@app.get("/new_model", response_model=schemas.GameModelWithCardsVisible)
 def create_gamemodel(
+    title: str,
     current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    return crud.create_gamemodel(db=db, username=current_user.username)
+    return crud.create_gamemodel(db=db, username=current_user.username, title=title)
 
-@app.get("/some_words", response_model=List[schemas.Word])
-def get_some_words(
+@app.delete("/gamemodel")
+def delete_gamemodel(
+    id_gamemodel: int,
+    current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    return crud.get_words(db=db)
+    try:
+        gamemodel = crud.get_gamemodel(db, id_gamemodel)
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Le gamemodel n'existe pas"
+        )
+    if(gamemodel.username != current_user.username):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Vous ne pouvez supprimer que vos propres parties"
+        )
+    crud.delete_cards_by_gamemodel(db, id_gamemodel)
+    crud.delete_associations_by_gamemodel(db, id_gamemodel)
+    crud.delete_gamemodel(db, id_gamemodel)
+    
+@app.get("/gamemodel", response_model=schemas.GameModelWithCards)
+def get_gamemodel(
+    id_gamemodel: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        return crud.get_gamemodel_cards(db=db, id_gamemodel=id_gamemodel)
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Le gamemodel n'existe pas"
+        )
+
+@app.post("/game", response_model=schemas.Game)
+def create_played_game(
+    id_gamemodel: int,
+    rounds: int,
+    won: bool,
+    current_user: schemas.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    game = schemas.Game(
+        username= current_user.username,
+        id_gamemodel= id_gamemodel,
+        nb_rounds= rounds,
+        won= won
+    )
+    return crud.create_game(db=db, game=game)

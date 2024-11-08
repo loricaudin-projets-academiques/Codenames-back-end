@@ -31,22 +31,47 @@ class UserResponse(BaseModel):
 class Word(BaseModel):
     word: str
 
+class CardDisplayed(BaseModel):
+    word: str
+
+class CardInDb(CardDisplayed):
+    type: CardType
+    gamemodel: int
+
 class GameModel(BaseModel):
     id_gamemodel: int
-    username: int
+    title: str
+    username: str
     creation_date: datetime.date
 
 class Card(BaseModel):
     id_card: int
-    word: Word
+    word: str
     type: CardType
-    gamemodel: GameModel
-
-class Game(BaseModel):
-    id_user: int
-    id_gamemodel: int
-    nb_rounds: int
+    gamemodel: int
+    id_association: int | None
 
 class Association(BaseModel):
     id_gamemodel: int
     key_word: str
+
+class AssociationInDB(Association):
+    id_association: int
+
+class AssociationWithCount(AssociationInDB):
+    count: int
+
+class AssociationWithCards(AssociationInDB):
+    cards: list[CardDisplayed]
+
+class GameModelWithCards(GameModel):
+    cards: list[CardDisplayed]
+
+class GameModelWithCardsVisible(GameModel):
+    cards: list[CardInDb]
+
+class Game(BaseModel):
+    username: str
+    id_gamemodel: int
+    nb_rounds: int
+    won: bool
