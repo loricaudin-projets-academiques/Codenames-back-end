@@ -68,10 +68,12 @@ def get_associations_game_model(db: Session, id_gameModel):
         associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gameModel).all()
         wa = []
         for asso in associations:
-            wa.append(schemas.AssociationInDB(
+            count = db.query(models.Card).filter(models.Card.id_association == asso.id_association).count()
+            wa.append(schemas.AssociationWithCount(
                 id_association=asso.id_association,
                 key_word=asso.key_word,
-                id_gamemodel=asso.id_gamemodel
+                id_gamemodel=asso.id_gamemodel,
+                count=count
             ))
         return wa
     except:

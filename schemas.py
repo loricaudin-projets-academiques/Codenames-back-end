@@ -51,6 +51,9 @@ class Association(BaseModel):
 class AssociationInDB(Association):
     id_association: int
 
+class AssociationWithCount(AssociationInDB):
+    count: int
+
 class Card(BaseModel):
     id_card: int
     word: str

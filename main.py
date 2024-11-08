@@ -97,7 +97,7 @@ def delete_association(
            detail="L'association n'existe pas"
        )
 
-@app.get("/{idgameModel}/associations", response_model=list[schemas.AssociationInDB])
+@app.get("/{idgameModel}/associations", response_model=list[schemas.AssociationWithCount])
 def get_game_model_associations(
     idgameModel:int,
     db: Session = Depends(get_db)
