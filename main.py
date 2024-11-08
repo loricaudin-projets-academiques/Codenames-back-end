@@ -64,6 +64,52 @@ def create_user(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
+@app.get("/card/{groupModel}/{idCard}")
+def get_card(gameModel, idCard, db: Session = Depends(get_db)):
+    return crud.get_card(db=db, gameModel=gameModel, idCard=idCard)
+
+@app.get("/association/{groupModel}/{key_word}")
+def get_association(gameModel, key_word):
+    return crud.get_association(gameModel=gameModel, key_word=key_word)
+
+@app.post("/association", response_model=schemas.Association)
+def create_association(
+    association: schemas.Association,
+    cards: list[schemas.CardInDb],
+    db: Session = Depends(get_db)
+):
+    created_association = crud.create_association(db=db, association=association)
+    for card in cards:
+        crud.set_association_card(db=db, gameModel=association.id_gamemodel, word=card.word, id_association=created_association.id_association)
+    return created_association
+
+@app.delete("/association")
+def delete_association(
+    id_association: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.reset_cards_association(db=db, id_association=id_association)
+        crud.delete_association(db=db, id_association=id_association)
+    except:
+        raise HTTPException(
+           status_code=status.HTTP_404_NOT_FOUND,
+           detail="L'association n'existe pas"
+       )
+
+@app.get("/{idgameModel}/associations", response_model=list[schemas.AssociationInDB])
+def get_game_model_associations(
+    idgameModel:int,
+    db: Session = Depends(get_db)
+):
+    try:
+        return crud.get_associations_game_model(id_gameModel=idgameModel, db=db)
+    except:
+       raise HTTPException(
+           status_code=status.HTTP_404_NOT_FOUND,
+           detail="Le gamemodel n'existe pas"
+       )
+
 @app.get("/new_model", response_model=schemas.GameModelWithCardsVisible)
 def create_gamemodel(
     title: str,
@@ -94,3 +140,15 @@ def delete_gamemodel(
     crud.delete_associations_by_gamemodel(db, id_gamemodel)
     crud.delete_gamemodel(db, id_gamemodel)
     
+@app.get("/gamemodel", response_model=schemas.GameModelWithCards)
+def get_gamemodel(
+    id_gamemodel: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        return crud.get_gamemodel_cards(db=db, id_gamemodel=id_gamemodel)
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Le gamemodel n'existe pas"
+        )

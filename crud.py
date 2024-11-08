@@ -1,10 +1,11 @@
 import random
 from typing import List
 
-from sqlalchemy import Null
+from sqlalchemy import and_
 from . import schemas, models
 from sqlalchemy.orm import Session
 from datetime import datetime
+from fastapi import HTTPException
 
 def create_card(db: Session, card: schemas.CardInDb) :
     db_card = models.Card(
@@ -34,6 +35,11 @@ def create_association(db: Session, association: schemas.Association):
         id_gamemodel = association.id_gamemodel,
         key_word = association.key_word,
     )
+    try:
+        get_game_model(db=db ,id_gameModel=association.id_gamemodel)
+    except:
+        raise HTTPException(status_code=404, detail="GameModel not found")
+    
     db.add(db_association)
     db.commit()
     db.refresh(db_association)
@@ -42,8 +48,44 @@ def create_association(db: Session, association: schemas.Association):
 def get_association_by_id(db:Session, id_association:int):
     return db.query(models.Association).filter(models.Association.id_association == id_association).first()
 
-def get_user_by_id(db:Session, username:int):
+def get_association(db:Session, gameModel:int, key_word: str):
+    return db.query(models.Association).filter(db.and_(models.Association.id_gamemodel == gameModel,  models.Association.key_word == key_word)).first()
+
+def get_user_by_id(db:Session, username:str):
     return db.query(models.User).filter(models.User.username == username).first()
+
+def get_card(db: Session, gameModel, idCard):
+    return db.query(models.Card).filter(db.and_(models.Card.gamemodel == gameModel, models.Card.id_card == idCard)).first()
+
+def get_game_model(db: Session, id_gameModel):
+    try :
+        return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gameModel).first()
+    except : 
+        raise ValueError()
+    
+def get_associations_game_model(db: Session, id_gameModel):
+    try:
+        associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gameModel).all()
+        wa = []
+        for asso in associations:
+            wa.append(schemas.AssociationInDB(
+                id_association=asso.id_association,
+                key_word=asso.key_word,
+                id_gamemodel=asso.id_gamemodel
+            ))
+        return wa
+    except:
+       raise ValueError()
+
+def set_association_card(db: Session, word, gameModel, id_association):
+    db.query(models.Card).filter(and_(models.Card.gamemodel == gameModel, models.Card.word == word)).\
+        update({"id_association": id_association}, synchronize_session='evaluate')
+    db.commit()
+
+def reset_cards_association(db: Session, id_association: int):
+    db.query(models.Card).filter(models.Card.id_association == id_association).\
+        update({"id_association": None}, synchronize_session="evaluate")
+    db.commit()
 
 def delete_association(db:Session, id_association:int) :
     db_association: schemas.Association = get_association_by_id(db=db, id_association=id_association)
@@ -124,3 +166,19 @@ def delete_gamemodel(db: Session, id_gamemodel: int):
     gamemodel = db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
     db.delete(gamemodel)
     db.commit()
+
+def get_gamemodel_cards(db: Session, id_gamemodel: int):
+    gamemodel = db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
+    cards = db.query(models.Card).filter(models.Card.gamemodel == id_gamemodel).all()
+    cardsWord: list[schemas.CardDisplayed] = []
+    for card in cards:
+        cardsWord.append(schemas.CardDisplayed(
+            word = card.word
+        ))
+    return schemas.GameModelWithCards(
+        id_gamemodel = gamemodel.id_gamemodel,
+        title = gamemodel.title,
+        username = gamemodel.username,
+        creation_date= gamemodel.creation_date,
+        cards = cardsWord
+    )

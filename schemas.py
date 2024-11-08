@@ -44,6 +44,20 @@ class GameModel(BaseModel):
     username: str
     creation_date: datetime.date
 
+class Association(BaseModel):
+    id_gamemodel: int
+    key_word: str
+
+class AssociationInDB(Association):
+    id_association: int
+
+class Card(BaseModel):
+    id_card: int
+    word: Word
+    type: CardType
+    gamemodel: GameModel
+    id_association: Association
+
 class GameModelWithCards(GameModel):
     cards: list[CardDisplayed]
 
@@ -54,7 +68,3 @@ class Game(BaseModel):
     id_user: int
     id_gamemodel: int
     nb_rounds: int
-
-class Association(BaseModel):
-    id_gamemodel: int
-    key_word: str
