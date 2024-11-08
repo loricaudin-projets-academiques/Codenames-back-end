@@ -53,10 +53,10 @@ class AssociationInDB(Association):
 
 class Card(BaseModel):
     id_card: int
-    word: Word
+    word: str
     type: CardType
-    gamemodel: GameModel
-    id_association: Association
+    gamemodel: int
+    id_association: int | None
 
 class GameModelWithCards(GameModel):
     cards: list[CardDisplayed]

@@ -64,9 +64,9 @@ def create_user(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-@app.get("/card/{groupModel}/{idCard}")
-def get_card(gameModel, idCard, db: Session = Depends(get_db)):
-    return crud.get_card(db=db, gameModel=gameModel, idCard=idCard)
+@app.get("/card/{groupModel}/{word}", response_model=schemas.Card)
+def get_card(gameModel: int, word: str, db: Session = Depends(get_db)):
+    return crud.get_card(db=db, gameModel=gameModel, word=word)
 
 @app.get("/association/{groupModel}/{key_word}")
 def get_association(gameModel, key_word):

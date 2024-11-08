@@ -54,8 +54,8 @@ def get_association(db:Session, gameModel:int, key_word: str):
 def get_user_by_id(db:Session, username:str):
     return db.query(models.User).filter(models.User.username == username).first()
 
-def get_card(db: Session, gameModel, idCard):
-    return db.query(models.Card).filter(db.and_(models.Card.gamemodel == gameModel, models.Card.id_card == idCard)).first()
+def get_card(db: Session, gameModel: int, word: str):
+    return db.query(models.Card).filter(and_(models.Card.gamemodel == gameModel, models.Card.word == word)).first()
 
 def get_game_model(db: Session, id_gameModel):
     try :
