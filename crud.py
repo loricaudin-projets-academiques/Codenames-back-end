@@ -64,21 +64,39 @@ def get_game_model(db: Session, id_gameModel):
     except : 
         raise ValueError()
     
-def get_associations_game_model(db: Session, id_gameModel):
-    try:
+def get_associations_game_model(db: Session, id_gameModel: int, showCards: bool = False):
+    #try:
         associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gameModel).all()
-        wa = []
+        returnList = []
         for asso in associations:
-            count = db.query(models.Card).filter(models.Card.id_association == asso.id_association).count()
-            wa.append(schemas.AssociationWithCount(
-                id_association=asso.id_association,
-                key_word=asso.key_word,
-                id_gamemodel=asso.id_gamemodel,
-                count=count
-            ))
-        return wa
-    except:
-       raise ValueError()
+            if(showCards):
+                cards = get_cards_by_association(db=db, id_association=asso.id_association)
+                returnList.append(schemas.AssociationWithCards(
+                    id_association=asso.id_association,
+                    key_word=asso.key_word,
+                    id_gamemodel=asso.id_gamemodel,
+                    cards=cards
+                ))
+            else:
+                count = db.query(models.Card).filter(models.Card.id_association == asso.id_association).count()
+                returnList.append(schemas.AssociationWithCount(
+                    id_association=asso.id_association,
+                    key_word=asso.key_word,
+                    id_gamemodel=asso.id_gamemodel,
+                    count=count
+                ))
+        return returnList
+    # except:
+    #    raise ValueError()
+
+def get_cards_by_association(db: Session, id_association: int):
+    cards = db.query(models.Card).filter(models.Card.id_association == id_association).all()
+    returned_cards = []
+    for card in cards:
+        returned_cards.append(schemas.CardDisplayed(
+            word=card.word,
+        ))
+    return returned_cards
 
 def set_association_card(db: Session, word, gameModel, id_association):
     db.query(models.Card).filter(and_(models.Card.gamemodel == gameModel, models.Card.word == word)).\

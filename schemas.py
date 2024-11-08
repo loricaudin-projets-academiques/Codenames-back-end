@@ -44,6 +44,13 @@ class GameModel(BaseModel):
     username: str
     creation_date: datetime.date
 
+class Card(BaseModel):
+    id_card: int
+    word: str
+    type: CardType
+    gamemodel: int
+    id_association: int | None
+
 class Association(BaseModel):
     id_gamemodel: int
     key_word: str
@@ -54,12 +61,8 @@ class AssociationInDB(Association):
 class AssociationWithCount(AssociationInDB):
     count: int
 
-class Card(BaseModel):
-    id_card: int
-    word: str
-    type: CardType
-    gamemodel: int
-    id_association: int | None
+class AssociationWithCards(AssociationInDB):
+    cards: list[CardDisplayed]
 
 class GameModelWithCards(GameModel):
     cards: list[CardDisplayed]
