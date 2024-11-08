@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 from fastapi import HTTPException
 
-def create_card(db: Session, card: schemas.CardInDb) :
+def create_card(db: Session, card: schemas.CardInDb):
     db_card = models.Card(
         word = card.word,
         type = card.type,
@@ -18,12 +18,13 @@ def create_card(db: Session, card: schemas.CardInDb) :
     db.refresh(db_card)
     return db_card
 
-def create_game(db: Session, game:schemas.Game) :
+def create_game(db: Session, game:schemas.Game):
     db_game = models.Game(
-        username = game.id_user,
+        username = game.username,
         id_gamemodel = game.id_gamemodel,
-        nb_rouds = game.nb_rounds,
-        date = datetime.today().date()
+        nb_rounds = game.nb_rounds,
+        date = datetime.today().date(),
+        won = game.won
     )
     db.add(db_game)
     db.commit()

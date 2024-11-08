@@ -68,6 +68,7 @@ class GameModelWithCardsVisible(GameModel):
     cards: list[CardInDb]
 
 class Game(BaseModel):
-    id_user: int
+    username: str
     id_gamemodel: int
     nb_rounds: int
+    won: bool

@@ -1,4 +1,5 @@
 from datetime import timedelta
+import datetime
 from typing import List
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -152,3 +153,19 @@ def get_gamemodel(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Le gamemodel n'existe pas"
         )
+
+@app.post("/game", response_model=schemas.Game)
+def create_played_game(
+    id_gamemodel: int,
+    rounds: int,
+    won: bool,
+    current_user: schemas.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    game = schemas.Game(
+        username= current_user.username,
+        id_gamemodel= id_gamemodel,
+        nb_rounds= rounds,
+        won= won
+    )
+    return crud.create_game(db=db, game=game)

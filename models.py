@@ -1,4 +1,4 @@
-from sqlalchemy import JSON, Column, Integer, String, Date, ForeignKey
+from sqlalchemy import JSON, Boolean, Column, Integer, String, Date, ForeignKey
 from .database import Base
 
 class User(Base):
@@ -23,7 +23,8 @@ class Game(Base):
     id_gamemodel = Column(Integer, ForeignKey('gamemodels.id_gamemodel'))
     username = Column(String, ForeignKey("users.username"))
     nb_rounds = Column(Integer)
-    date = Column(Date)
+    date = Column(Date),
+    won = Column(Boolean)
 
 class Association(Base):
     __tablename__ = "association"
