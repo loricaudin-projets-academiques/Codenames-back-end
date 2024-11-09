@@ -73,7 +73,7 @@ def get_card(gameModel: int, word: str, db: Session = Depends(get_db)):
 def get_association(gameModel, key_word):
     return crud.get_association(gameModel=gameModel, key_word=key_word)
 
-@app.post("/association", response_model=schemas.Association)
+@app.post("/association", response_model=schemas.AssociationInDB)
 def create_association(
     association: schemas.Association,
     cards: list[schemas.CardInDb],

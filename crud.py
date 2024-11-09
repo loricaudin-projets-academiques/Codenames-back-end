@@ -31,7 +31,7 @@ def create_game(db: Session, game:schemas.Game):
     db.refresh(db_game)
     return db_game
 
-def create_association(db: Session, association: schemas.Association):
+def create_association(db: Session, association: schemas.AssociationInDB):
     db_association = models.Association(
         id_gamemodel = association.id_gamemodel,
         key_word = association.key_word,
@@ -65,7 +65,7 @@ def get_game_model(db: Session, id_gameModel):
         raise ValueError()
     
 def get_associations_game_model(db: Session, id_gameModel: int, showCards: bool = False):
-    #try:
+    try:
         associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gameModel).all()
         returnList = []
         for asso in associations:
@@ -86,8 +86,8 @@ def get_associations_game_model(db: Session, id_gameModel: int, showCards: bool 
                     count=count
                 ))
         return returnList
-    # except:
-    #    raise ValueError()
+    except:
+       raise ValueError()
 
 def get_cards_by_association(db: Session, id_association: int):
     cards = db.query(models.Card).filter(models.Card.id_association == id_association).all()
