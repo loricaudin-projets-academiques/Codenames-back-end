@@ -196,6 +196,7 @@ def get_gamemodel_cards(db: Session, id_gamemodel: int):
         cardsWord.append(schemas.CardDisplayed(
             word = card.word
         ))
+    random.shuffle(cardsWord);
     return schemas.GameModelWithCards(
         id_gamemodel = gamemodel.id_gamemodel,
         title = gamemodel.title,
