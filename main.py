@@ -7,9 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from . import crud, models, schemas, auth
-from .database import engine
-from .get_db import get_db
+import crud, models, schemas, auth
+from database import engine
+from get_db import get_db
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -238,7 +238,7 @@ def create_history(
     return crud.create_history(db=db, history=history)
 
 
-@app.get("/games", response_model=List[schemas.GameModel])
+@app.get("/games", response_model=List[schemas.Game])
 def get_games(
         db: Session = Depends(get_db)
 ):
