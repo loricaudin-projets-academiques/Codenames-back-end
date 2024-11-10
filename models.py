@@ -45,11 +45,9 @@ class History(Base):
     id_history = Column(Integer, primary_key=True, autoincrement=True, unique=True)
     username = Column(String, ForeignKey("users.username"))
     date = Column(Date)
-    id_game = Column(Integer, ForeignKey("games.id_game"))
     id_gamemodel = Column(Integer, ForeignKey("gamemodels.id_gamemodel"))
     nb_rounds = Column(Integer)
     won = Column(Boolean)
-    score = Column(Integer)
     cards = Column(JSON)
     associations = Column(JSON)
     

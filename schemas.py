@@ -87,10 +87,8 @@ class Game(BaseModel):
 class History(BaseModel):
     username: str
     date: datetime.date
-    id_game: int
     id_gamemodel: int
     nb_rounds: int
     won: bool
-    score: int
     cards: list[CardDisplayed]
     associations: list[AssociationWithCards]

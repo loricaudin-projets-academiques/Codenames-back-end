@@ -195,11 +195,9 @@ def get_history(
     nbGames = crud.get_nb_game_by_username(db=db, user=user)
     percentageSuccess = crud.get_percentage_success_by_username(db=db, user=user)
     avgNbRounds = crud.get_avg_nb_rounds_by_username(db=db, user=user)
-    score = crud.get_nb_score_by_username(db=db, user=user)
 
     statistics = {
         "nbGames": nbGames,
-        "score": score,
         "percentageSuccess": percentageSuccess,
         "avgNbRounds": avgNbRounds
     }
