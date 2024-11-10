@@ -185,3 +185,36 @@ def create_played_game(
         won= won
     )
     return crud.create_game(db=db, game=game)
+
+@app.get("/history", response_model=List[schemas.History])
+def get_history(
+    current_user: schemas.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    return crud.get_history(db=db, username=current_user.username)
+
+@app.post("/history", response_model=schemas.History)
+def create_history(
+    id_game: int,
+    id_gamemodel: int,
+    nb_rounds: int,
+    won: bool,
+    score: int,
+    cards: list[schemas.CardDisplayed],
+    associations: list[schemas.AssociationWithCards],
+    current_user: schemas.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    history = schemas.History(
+        username= current_user.username,
+        date= datetime.date.today(),
+        id_game= id_game,
+        id_gamemodel= id_gamemodel,
+        nb_rounds= nb_rounds,
+        won= won,
+        score= score,
+        cards= cards,
+        associations= associations
+    )
+    return crud.create_history(db=db, history=history)
+
