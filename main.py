@@ -1,6 +1,6 @@
 from datetime import timedelta
-import datetime
 from typing import List
+from sqlite3 import Date
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
@@ -182,3 +182,48 @@ def create_played_game(
         won= won
     )
     return crud.create_game(db=db, game=game)
+#    return crud.create_user(db=db, user=user)
+
+@app.get("/statistics")
+def get_history(
+    user: str,
+    db: Session = Depends(get_db)
+):
+    nbGames = crud.get_nb_game_by_username(db=db, username=user)
+    percentageSuccess = crud.get_percentage_success_by_username(db=db, username=user)
+    avgNbRounds = crud.get_avg_nb_rounds_by_username(db=db, username=user)
+
+    statistics = {
+        "username": user,
+        "nbGames": nbGames,
+        "percentageSuccess": percentageSuccess,
+        "avgNbRounds": avgNbRounds
+    }
+    return statistics
+
+@app.get("/history")
+def get_history(
+    db: Session = Depends(get_db)
+):
+    history = db.query(models.Game).all()
+    history.reverse()
+    return history
+
+@app.post("/history/add", response_model=schemas.Game)
+def add_history(
+    game: schemas.Game,
+    db: Session = Depends(get_db)
+):
+    new_stat = models.Game(
+        id_game = game.id_game,
+        id_gamemodel = game.id_gamemodel,
+        username = game.username,
+        nb_rounds = game.nb_rounds,
+        date = Date(2024, 11, 3),
+        won = game.won
+    )
+    
+    db.add(new_stat)
+    db.commit()
+    db.refresh(new_stat)
+    return new_stat

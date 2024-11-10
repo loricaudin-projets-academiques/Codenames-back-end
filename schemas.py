@@ -50,6 +50,15 @@ class Card(BaseModel):
     type: CardType
     gamemodel: int
     id_association: int | None
+#    gamemodel: GameModel
+
+class Game(BaseModel):
+    id_game: int
+    id_gamemodel: int
+    username: str
+    nb_rounds: int
+    date: datetime.date
+    won: int
 
 class Association(BaseModel):
     id_gamemodel: int
