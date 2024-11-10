@@ -12,19 +12,23 @@ models.Base.metadata.create_all(bind=engine)
 database = r"tests_bd.db"
 client = TestClient(app)
 
-@pytest.fixture
-def gamemodel_fixture():
-    token = create_access_token(data={"sub": "userTest"})
-    headers = {"Authorization": f"Bearer {token}"}
-    response = client.get("/new_model", headers=headers)
-    assert response.status_code == 200  
-    return response.json()
-
 def test_create_user():
     user_data = {"username": "userTest", "password": "password"}
     response = client.post("/register/", json=user_data)
     assert response.status_code == 200
     assert response.json()["username"] == "userTest"
+
+@pytest.fixture
+def auth_headers():
+    token = create_access_token(data={"sub": "userTest"})
+    headers = {"Authorization": f"Bearer {token}"}
+    return headers
+
+@pytest.fixture
+def gamemodel_fixture(auth_headers):
+    response = client.get("/new_model", headers=auth_headers)
+    assert response.status_code == 200  
+    return response.json()
 
 def test_login_for_access_token():
     response = client.post("/token", data={"username": "userTest", "password": "password"})
@@ -33,17 +37,13 @@ def test_login_for_access_token():
     assert "access_token" in data
     assert data["token_type"] == "bearer"
 
-def test_read_users_me():
-    token = create_access_token(data={"sub": "userTest"})
-    headers = {"Authorization": f"Bearer {token}"}
-    response = client.get("/users/me", headers=headers)
+def test_read_users_me(auth_headers):
+    response = client.get("/users/me", headers=auth_headers)
     assert response.status_code == 200
     assert response.json()["username"] == "userTest"
 
-def test_create_gamemodel():
-    token = create_access_token(data={"sub": "userTest"})
-    headers = {"Authorization": f"Bearer {token}"}
-    response = client.get("/new_model", headers=headers)
+def test_create_gamemodel(auth_headers):
+    response = client.get("/new_model", headers=auth_headers)
     assert response.status_code == 200
     assert "id_gamemodel" in response.json()
 
@@ -90,14 +90,63 @@ def test_finished_game_model(gamemodel_fixture):
     response = client.put(f"/finished_gamemodel?id_gamemodel={gamemodel_id}&title=FinishedGame")
     assert response.status_code == 200
 
-def test_delete_gamemodel(gamemodel_fixture):
+def test_delete_gamemodel(gamemodel_fixture,auth_headers):
     gamemodel_id = gamemodel_fixture["id_gamemodel"]
-    token = create_access_token(data={"sub": "userTest"})
-    headers = {"Authorization": f"Bearer {token}"}
-    response = client.delete(f"/gamemodel?id_gamemodel={gamemodel_id}", headers=headers)
+    response = client.delete(f"/gamemodel?id_gamemodel={gamemodel_id}", headers=auth_headers)
     assert response.status_code == 200
 
-def test_get_history():
-    response = client.get("/statistics?user=userTest")
+@pytest.fixture
+def test_create_played_game(gamemodel_fixture, auth_headers):
+    gamemodel_id = gamemodel_fixture["id_gamemodel"]
+    response = client.post(
+        f"/game?id_gamemodel={gamemodel_id}&rounds={5}&won=true",
+        headers=auth_headers
+    )
     assert response.status_code == 200
-    assert "username" in response.json()
+    data = response.json()
+    assert data["id_gamemodel"] == gamemodel_id
+    assert data["nb_rounds"] == 5
+    assert data["won"] is True
+    assert data["username"] == "userTest"
+    return response.json()
+
+def test_get_statistics(auth_headers):
+    response = client.get("/statistics", headers=auth_headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert "nbGames" in data
+    assert "score" in data
+    assert "percentageSuccess" in data
+    assert "avgNbRounds" in data
+
+def test_create_history(gamemodel_fixture, test_create_played_game, auth_headers):
+    gamemodel_id = gamemodel_fixture["id_gamemodel"]
+    gamemodel_cards = gamemodel_fixture["cards"]
+
+    history_data = {
+        "id_game": test_create_played_game["id_game"],
+        "id_gamemodel": gamemodel_id,
+        "nb_rounds": 3,
+        "won": True,
+        "score": 10,
+        "cards": gamemodel_cards,
+        "associations": []
+    }
+
+    response = client.post("/history", json=history_data, headers=auth_headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id_game"] == test_create_played_game["id_game"]
+    assert data["nb_rounds"] == 3
+    assert data["score"] == 10
+    assert data["won"] is True
+    
+def test_get_history(auth_headers):
+    response = client.get("/history", headers=auth_headers)
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+def test_get_games():
+    response = client.get("/games")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
