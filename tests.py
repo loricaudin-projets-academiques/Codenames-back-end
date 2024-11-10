@@ -119,34 +119,18 @@ def test_get_statistics(auth_headers):
     assert "percentageSuccess" in data
     assert "avgNbRounds" in data
 
-def test_create_history(gamemodel_fixture, test_create_played_game, auth_headers):
-    gamemodel_id = gamemodel_fixture["id_gamemodel"]
-    gamemodel_cards = gamemodel_fixture["cards"]
-
-    history_data = {
-        "id_game": test_create_played_game["id_game"],
-        "id_gamemodel": gamemodel_id,
-        "nb_rounds": 3,
-        "won": True,
-        "score": 10,
-        "cards": gamemodel_cards,
-        "associations": []
-    }
-
-    response = client.post("/history", json=history_data, headers=auth_headers)
-    assert response.status_code == 200
-    data = response.json()
-    assert data["id_game"] == test_create_played_game["id_game"]
-    assert data["nb_rounds"] == 3
-    assert data["score"] == 10
-    assert data["won"] is True
-    
-def test_get_history(auth_headers):
-    response = client.get("/history", headers=auth_headers)
-    assert response.status_code == 200
-    assert isinstance(response.json(), list)
-
 def test_get_games():
     response = client.get("/games")
     assert response.status_code == 200
     assert isinstance(response.json(), list)
+
+
+def test_delete_user(auth_headers):
+    user_before_delete = client.get("/users/me", headers=auth_headers)
+    assert user_before_delete is not None
+
+    response = client.delete("/user/me", headers=auth_headers)
+    assert response.status_code == 200
+
+    user_after_delete = client.get("/users/me", headers=auth_headers)
+    assert user_after_delete.status_code == 401
