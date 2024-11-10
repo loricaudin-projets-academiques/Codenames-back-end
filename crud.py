@@ -279,6 +279,6 @@ def delete_history_by_id(db: Session, id_history: int):
     db.commit()
     return history
 
-def get_games(db: Session, username: str):
-    return db.query(models.Game).filter(models.Game.username == username).all()
+def get_all_games(db: Session):
+    return db.query(models.GameModel).all()
 
