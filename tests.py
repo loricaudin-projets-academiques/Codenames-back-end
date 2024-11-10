@@ -4,12 +4,12 @@ from main import app
 from get_db import get_db  # Définir `get_db` pour injecter une session de test
 from sqlalchemy.orm import Session
 from auth import create_access_token  # Pour générer des tokens d'accès
-from database_test import engine
+from database import engine
 import models
 
 models.Base.metadata.create_all(bind=engine)
 
-database = r"tests_bd.db"
+database = r"sql_app.db"
 client = TestClient(app)
 
 def test_create_user():
