@@ -209,26 +209,43 @@ def get_gamemodel_cards(db: Session, id_gamemodel: int):
         cards = cardsWord
     )
     
-def get_nb_game_by_username(db: Session, username: str) -> int:
-    nbGames = db.query(models.Game).filter(models.Game.username == username).count()
+def get_nb_game_by_username(db: Session, user: schemas.User) -> int:
+    username: str = user.username
+    nbGames = db.query(models.History).filter(models.History.username == username).count()
     return nbGames
 
-def get_percentage_success_by_username(db: Session, username: str) -> int:
-    nbSuccess = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).count()
-    nbFailed = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 0).count()
-    percentageSuccess = (nbSuccess * 100) // (nbSuccess + nbFailed)
+def get_percentage_success_by_username(db: Session, user: schemas.User) -> int:
+    username: str = user.username
+    nbSuccess = db.query(models.History).filter(models.History.username == username and models.History.won == 1).count()
+    nbFailed = db.query(models.History).filter(models.History.username == username and models.History.won == 0).count()
+    if nbSuccess + nbFailed != 0:
+        percentageSuccess = (nbSuccess * 100) // (nbSuccess + nbFailed)
+    else:
+        percentageSuccess = 0
     return percentageSuccess
 
-def get_avg_nb_rounds_by_username(db: Session, username: str) -> int:
-    listGamesUser = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).all()
+def get_avg_nb_rounds_by_username(db: Session, user: schemas.User) -> int:
+    username: str = user.username
+    histGamesUser = db.query(models.History).filter(models.History.username == username and models.History.won == 1).all()
     avgNbRounds = 0
 
-    if len(listGamesUser) > 0:
-        for game in listGamesUser:
-            avgNbRounds = avgNbRounds + game.nb_rounds
-        avgNbRounds = avgNbRounds // len(listGamesUser)
+    if len(histGamesUser) > 0:
+        for history in histGamesUser:
+            avgNbRounds = avgNbRounds + history.nb_rounds
+        avgNbRounds = avgNbRounds // len(histGamesUser)
 
     return avgNbRounds
+
+def get_nb_score_by_username(db: Session, user: schemas.User) -> int:
+    username: str = user.username
+    histGamesUser = db.query(models.History).filter(models.History.username == username and models.History.won == 1).all()
+    score = 0
+
+    if len(histGamesUser) > 0:
+        for history in histGamesUser:
+            score = score + history.score
+
+    return score
 
 def create_history(db: Session, history: schemas.History):
     db_history = models.History(
