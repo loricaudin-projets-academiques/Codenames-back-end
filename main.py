@@ -188,7 +188,7 @@ def create_played_game(
     return crud.create_game(db=db, game=game)
 
 @app.get("/statistics")
-def get_history(
+def get_statistics(
     user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -208,7 +208,7 @@ def get_history(
     current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    return crud.get_history(db=db, username=current_user.username)
+    return crud.get_history_by_user(db=db, username=current_user.username)
 
 @app.post("/history", response_model=schemas.History)
 def create_history(
