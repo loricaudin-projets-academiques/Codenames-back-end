@@ -1,5 +1,7 @@
 stages:
     - sonarqube-check
+    - execute_script
+    - run_pytests
 
 sonarqube-check:
   stage: sonarqube-check
@@ -19,3 +21,19 @@ sonarqube-check:
   only:
     - merge_requests
     - main
+
+variables:
+  PYTHON_VERSION: "python3"
+
+execute_script:
+  stage: execute_script
+  script:
+    - $PYTHON_VERSION init_db.py 
+
+run_pytests:
+  stage: run_pytests
+  script:
+    - $PYTHON_VERSION -m pytest tests.py 
+  only:
+    - main 
+
