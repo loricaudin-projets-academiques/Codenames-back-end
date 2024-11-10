@@ -282,3 +282,15 @@ def delete_history_by_id(db: Session, id_history: int):
 def get_all_games(db: Session):
     return db.query(models.GameModel).all()
 
+def delete_user(db: Session, user: schemas.User):
+    history = get_history_by_user(db=db, username=user.username)
+    for historyElement in history:
+        db.delete(historyElement)
+    games = db.query(models.Game).filter(models.Game.username == user.username)
+    for game in games:
+        db.delete(game)
+    gamemodels = db.query(models.GameModel).filter(models.GameModel.username == user.username)
+    for gamemodel in gamemodels:
+        db.delete(gamemodel)
+    db.delete(user)
+    db.commit()

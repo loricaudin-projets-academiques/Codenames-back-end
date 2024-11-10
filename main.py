@@ -244,3 +244,9 @@ def get_games(
 ):
     return crud.get_all_games(db=db)
 
+@app.delete("/user/me")
+def delete_user(
+    current_user: schemas.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    crud.delete_user(db=db, user=current_user)
