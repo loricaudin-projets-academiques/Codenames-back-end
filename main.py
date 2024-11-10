@@ -238,7 +238,7 @@ def create_history(
     return crud.create_history(db=db, history=history)
 
 
-@app.get("/games", response_model=List[schemas.Game])
+@app.get("/games", response_model=List[schemas.GameModel])
 def get_games(
         db: Session = Depends(get_db)
 ):
