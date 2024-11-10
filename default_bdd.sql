@@ -399,3 +399,38 @@ INSERT INTO words (`word`) VALUES
 ('Étude'),
 ('Œil'),
 ('Œuf');
+
+INSERT INTO users VALUES('corentin','$2b$12$Yq05G5dkjJ4UwOJcCFXg9.TrTGWlSytRiI7Wx7l7ihGnPlQMT5c5C');
+
+INSERT INTO gamemodels VALUES(1,'Bienvenue !!','corentin','2024-11-11');
+
+INSERT INTO association VALUES(1,1,'gravité');
+INSERT INTO association VALUES(2,1,'Fantastique');
+INSERT INTO association VALUES(3,1,'Nature');
+INSERT INTO association VALUES(4,1,'liberté');
+
+INSERT INTO cards VALUES(1,'Hôtel','ASSASSINGCARD',1,NULL);
+INSERT INTO cards VALUES(2,'Espace','AGENTCARD',1,1);
+INSERT INTO cards VALUES(3,'Ange','AGENTCARD',1,2);
+INSERT INTO cards VALUES(4,'Licorne','AGENTCARD',1,2);
+INSERT INTO cards VALUES(5,'Physique','AGENTCARD',1,1);
+INSERT INTO cards VALUES(6,'Égalité','AGENTCARD',1,4);
+INSERT INTO cards VALUES(7,'Alpes','AGENTCARD',1,3);
+INSERT INTO cards VALUES(8,'Fraise','AGENTCARD',1,3);
+INSERT INTO cards VALUES(9,'Poêle','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(10,'Atlantique','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(11,'Quartier','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(12,'Microscope','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(13,'Pyramide','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(14,'Note','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(15,'Rat','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(16,'Centre','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(17,'Lumière','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(18,'Terre','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(19,'Grenade','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(20,'Pomme','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(21,'Clé','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(22,'Pompe','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(23,'Pensée','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(24,'Astérix','KEYCARD',1,NULL);
+INSERT INTO cards VALUES(25,'Anneau','KEYCARD',1,NULL);

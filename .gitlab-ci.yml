@@ -1,6 +1,5 @@
 stages:
     - sonarqube-check
-    - execute_script
     - run_pytests
 
 sonarqube-check:
@@ -25,15 +24,14 @@ sonarqube-check:
 variables:
   PYTHON_VERSION: "python3"
 
-execute_script:
-  stage: execute_script
-  script:
-    - $PYTHON_VERSION init_db.py 
-
 run_pytests:
   stage: run_pytests
+  image: python:3.11
   script:
-    - $PYTHON_VERSION -m pytest tests.py 
+    - pip install -r requirements.txt
+    - $PYTHON_VERSION init_db.py 
+    - pytest tests.py 
+    
   only:
-    - main 
+    - main
 
