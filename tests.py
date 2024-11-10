@@ -51,7 +51,7 @@ def test_get_card(gamemodel_fixture):
     gamemodel_id = gamemodel_fixture["id_gamemodel"]
     gamemodel_cards = gamemodel_fixture["cards"]
     print(gamemodel_id)
-    response = client.get(f"/card/{gamemodel_id}/{gamemodel_cards[0]["word"]}")
+    response = client.get(f"/card/{gamemodel_id}/{gamemodel_cards[0]['word']}")
     assert response.status_code == 200
     assert "word" in response.json()
 
