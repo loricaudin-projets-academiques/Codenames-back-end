@@ -126,11 +126,14 @@ def get_game_model_associations(
 
 @app.get("/new_model", response_model=schemas.GameModelWithCardsVisible)
 def create_gamemodel(
-    title: str,
     current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    return crud.create_gamemodel(db=db, username=current_user.username, title=title)
+    return crud.create_gamemodel(db=db, username=current_user.username)
+
+@app.put("/finished_gamemodel")
+def finished_game_model(id_gamemodel: int, title: str, db:Session = Depends(get_db)):
+    return crud.update_title_game_model(db=db, id_gamemodel= id_gamemodel, title=title)
 
 @app.delete("/gamemodel")
 def delete_gamemodel(

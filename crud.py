@@ -120,10 +120,9 @@ def delete_user_by_id(db, username:str):
     db.commit()
     return db_user
 
-def create_gamemodel(db: Session, username: str, title: str):
+def create_gamemodel(db: Session, username: str):
     gameModel = models.GameModel(
         username = username,
-        title = title,
         creation_date = datetime.now()
     )
     db.add(gameModel)
@@ -138,6 +137,11 @@ def create_gamemodel(db: Session, username: str, title: str):
         cards=cards
     )
     return gameModelWithCards
+
+def update_title_game_model(db: Session, id_gamemodel: int, title: str):
+    db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).\
+        update({"title": title}, synchronize_session='evaluate')
+    db.commit()
 
 def get_gamemodel(db: Session, id_gamemodel: int):
     return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
