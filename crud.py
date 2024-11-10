@@ -203,3 +203,36 @@ def get_gamemodel_cards(db: Session, id_gamemodel: int):
         creation_date= gamemodel.creation_date,
         cards = cardsWord
     )
+
+def create_history(db: Session, history: schemas.History):
+    db_history = models.History(
+        username = history.username,
+        date = history.date,
+        id_game = history.id_game,
+        id_gamemodel = history.id_gamemodel,
+        nb_rounds = history.nb_rounds,
+        won = history.won,
+        score = history.score,
+        cards = history.cards,
+        associations = history.associations
+    )
+    db.add(db_history)
+    db.commit()
+    db.refresh(db_history)
+    return db_history
+
+def get_history_by_id(db: Session, id_history: int):
+    return db.query(models.History).filter(models.History.id_history == id_history).first()
+
+def get_all_history(db: Session):
+    return db.query(models.History).all()
+
+def get_history_by_user(db: Session, username: str):
+    return db.query(models.History).filter(models.History.username == username).all()
+
+def delete_history_by_id(db: Session, id_history: int):
+    history = db.query(models.History).filter(models.History.id_history == id_history).first()
+    db.delete(history)
+    db.commit()
+    return history
+
