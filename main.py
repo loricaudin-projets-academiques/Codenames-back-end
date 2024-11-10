@@ -238,9 +238,15 @@ def create_history(
     return crud.create_history(db=db, history=history)
 
 
-@app.get("/games", response_model=List[schemas.Game])
+@app.get("/games", response_model=List[schemas.GameModel])
 def get_games(
         db: Session = Depends(get_db)
 ):
     return crud.get_all_games(db=db)
 
+@app.delete("/user/me")
+def delete_user(
+    current_user: schemas.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    crud.delete_user(db=db, user=current_user)
