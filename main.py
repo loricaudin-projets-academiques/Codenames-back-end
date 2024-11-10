@@ -237,3 +237,11 @@ def create_history(
     )
     return crud.create_history(db=db, history=history)
 
+
+@app.get("/game", response_model=List[schemas.Game])
+def get_games(
+    current_user: schemas.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    return crud.get_games(db=db, username=current_user.username)
+
