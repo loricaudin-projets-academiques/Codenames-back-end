@@ -200,7 +200,7 @@ def get_gamemodel_cards(db: Session, id_gamemodel: int):
         cardsWord.append(schemas.CardDisplayed(
             word = card.word
         ))
-    random.shuffle(cardsWord);
+    random.shuffle(cardsWord)
     return schemas.GameModelWithCards(
         id_gamemodel = gamemodel.id_gamemodel,
         title = gamemodel.title,
@@ -208,6 +208,27 @@ def get_gamemodel_cards(db: Session, id_gamemodel: int):
         creation_date= gamemodel.creation_date,
         cards = cardsWord
     )
+    
+def get_nb_game_by_username(db: Session, username: str) -> int:
+    nbGames = db.query(models.Game).filter(models.Game.username == username).count()
+    return nbGames
+
+def get_percentage_success_by_username(db: Session, username: str) -> int:
+    nbSuccess = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).count()
+    nbFailed = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 0).count()
+    percentageSuccess = (nbSuccess * 100) // (nbSuccess + nbFailed)
+    return percentageSuccess
+
+def get_avg_nb_rounds_by_username(db: Session, username: str) -> int:
+    listGamesUser = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).all()
+    avgNbRounds = 0
+
+    if len(listGamesUser) > 0:
+        for game in listGamesUser:
+            avgNbRounds = avgNbRounds + game.nb_rounds
+        avgNbRounds = avgNbRounds // len(listGamesUser)
+
+    return avgNbRounds
 
 def create_history(db: Session, history: schemas.History):
     db_history = models.History(

@@ -23,8 +23,8 @@ class Game(Base):
     id_gamemodel = Column(Integer, ForeignKey('gamemodels.id_gamemodel'))
     username = Column(String, ForeignKey("users.username"))
     nb_rounds = Column(Integer)
-    date = Column(Date),
-    won = Column(Boolean)
+    date = Column(Date)
+    won = Column(Integer)
 
 class Association(Base):
     __tablename__ = "association"
