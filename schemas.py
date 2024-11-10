@@ -40,7 +40,7 @@ class CardInDb(CardDisplayed):
 
 class GameModel(BaseModel):
     id_gamemodel: int
-    title: str
+    title: str | None
     username: str
     creation_date: datetime.date
 

@@ -133,7 +133,7 @@ def create_gamemodel(
 
 @app.put("/finished_gamemodel")
 def finished_game_model(id_gamemodel: int, title: str, db:Session = Depends(get_db)):
-    return crud.update_title_game_model(db=db, id_gamemodel= id_gamemodel, title=title)
+    return crud.update_title_game_model(db=db, id_gamemodel=id_gamemodel, title=title)
 
 @app.delete("/gamemodel")
 def delete_gamemodel(
