@@ -236,7 +236,7 @@ def get_avg_nb_rounds_by_username(db: Session, user: schemas.User) -> int:
 
     return avgNbRounds
 
-def get_avg_nb_score_by_username(db: Session, user: schemas.User) -> int:
+def get_nb_score_by_username(db: Session, user: schemas.User) -> int:
     username: str = user.username
     histGamesUser = db.query(models.History).filter(models.History.username == username and models.History.won == 1).all()
     score = 0
@@ -244,7 +244,6 @@ def get_avg_nb_score_by_username(db: Session, user: schemas.User) -> int:
     if len(histGamesUser) > 0:
         for history in histGamesUser:
             score = score + history.score
-        score = score // len(histGamesUser)
 
     return score
 
