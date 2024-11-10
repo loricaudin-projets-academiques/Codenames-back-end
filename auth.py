@@ -7,8 +7,8 @@ from jwt.exceptions import InvalidTokenError
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
-from . import models, schemas
-from .get_db import get_db
+import models, schemas
+from get_db import get_db
 
 SECRET_KEY = "ec942ebd2138c2b9179726bed724ae51d85a14311c53bc088c229e32fefe6e22"
 ALGORITHM = "HS256"

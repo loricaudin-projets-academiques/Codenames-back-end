@@ -7,9 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from . import crud, models, schemas, auth
-from .database import engine
-from .get_db import get_db
+import crud, models, schemas, auth
+from database import engine
+from get_db import get_db
 
 models.Base.metadata.create_all(bind=engine)
 

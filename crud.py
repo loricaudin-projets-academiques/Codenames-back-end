@@ -2,7 +2,7 @@ import random
 from typing import List
 
 from sqlalchemy import and_
-from . import schemas, models
+import schemas, models
 from sqlalchemy.orm import Session
 from datetime import datetime
 from fastapi import HTTPException
