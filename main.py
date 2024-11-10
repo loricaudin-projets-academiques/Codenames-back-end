@@ -189,16 +189,17 @@ def create_played_game(
 
 @app.get("/statistics")
 def get_history(
-    user: str,
+    user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    nbGames = crud.get_nb_game_by_username(db=db, username=user)
-    percentageSuccess = crud.get_percentage_success_by_username(db=db, username=user)
-    avgNbRounds = crud.get_avg_nb_rounds_by_username(db=db, username=user)
+    nbGames = crud.get_nb_game_by_username(db=db, user=user)
+    percentageSuccess = crud.get_percentage_success_by_username(db=db, user=user)
+    avgNbRounds = crud.get_avg_nb_rounds_by_username(db=db, user=user)
+    avgScore = crud.get_avg_nb_score_by_username(db=db, user=user)
 
     statistics = {
-        "username": user,
         "nbGames": nbGames,
+        "avgScore": avgScore,
         "percentageSuccess": percentageSuccess,
         "avgNbRounds": avgNbRounds
     }
