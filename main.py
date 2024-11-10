@@ -1,4 +1,5 @@
 from datetime import timedelta
+import datetime
 from typing import List
 from sqlite3 import Date
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -126,11 +127,14 @@ def get_game_model_associations(
 
 @app.get("/new_model", response_model=schemas.GameModelWithCardsVisible)
 def create_gamemodel(
-    title: str,
     current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    return crud.create_gamemodel(db=db, username=current_user.username, title=title)
+    return crud.create_gamemodel(db=db, username=current_user.username)
+
+@app.put("/finished_gamemodel")
+def finished_game_model(id_gamemodel: int, title: str, db:Session = Depends(get_db)):
+    return crud.update_title_game_model(db=db, id_gamemodel= id_gamemodel, title=title)
 
 @app.delete("/gamemodel")
 def delete_gamemodel(
@@ -182,7 +186,6 @@ def create_played_game(
         won= won
     )
     return crud.create_game(db=db, game=game)
-#    return crud.create_user(db=db, user=user)
 
 @app.get("/statistics")
 def get_history(
@@ -201,29 +204,35 @@ def get_history(
     }
     return statistics
 
-@app.get("/history")
+@app.get("/history", response_model=List[schemas.History])
 def get_history(
+    current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    history = db.query(models.Game).all()
-    history.reverse()
-    return history
+    return crud.get_history(db=db, username=current_user.username)
 
-@app.post("/history/add", response_model=schemas.Game)
-def add_history(
-    game: schemas.Game,
+@app.post("/history", response_model=schemas.History)
+def create_history(
+    id_game: int,
+    id_gamemodel: int,
+    nb_rounds: int,
+    won: bool,
+    score: int,
+    cards: list[schemas.CardDisplayed],
+    associations: list[schemas.AssociationWithCards],
+    current_user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    new_stat = models.Game(
-        id_game = game.id_game,
-        id_gamemodel = game.id_gamemodel,
-        username = game.username,
-        nb_rounds = game.nb_rounds,
-        date = Date(2024, 11, 3),
-        won = game.won
+    history = schemas.History(
+        username= current_user.username,
+        date= datetime.date.today(),
+        id_game= id_game,
+        id_gamemodel= id_gamemodel,
+        nb_rounds= nb_rounds,
+        won= won,
+        score= score,
+        cards= cards,
+        associations= associations
     )
-    
-    db.add(new_stat)
-    db.commit()
-    db.refresh(new_stat)
-    return new_stat
+    return crud.create_history(db=db, history=history)
+

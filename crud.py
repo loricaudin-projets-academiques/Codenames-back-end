@@ -120,10 +120,9 @@ def delete_user_by_id(db, username:str):
     db.commit()
     return db_user
 
-def create_gamemodel(db: Session, username: str, title: str):
+def create_gamemodel(db: Session, username: str):
     gameModel = models.GameModel(
         username = username,
-        title = title,
         creation_date = datetime.now()
     )
     db.add(gameModel)
@@ -138,6 +137,11 @@ def create_gamemodel(db: Session, username: str, title: str):
         cards=cards
     )
     return gameModelWithCards
+
+def update_title_game_model(db: Session, id_gamemodel: int, title: str):
+    db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).\
+        update({"title": title}, synchronize_session='evaluate')
+    db.commit()
 
 def get_gamemodel(db: Session, id_gamemodel: int):
     return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
@@ -225,3 +229,36 @@ def get_avg_nb_rounds_by_username(db: Session, username: str) -> int:
         avgNbRounds = avgNbRounds // len(listGamesUser)
 
     return avgNbRounds
+
+def create_history(db: Session, history: schemas.History):
+    db_history = models.History(
+        username = history.username,
+        date = history.date,
+        id_game = history.id_game,
+        id_gamemodel = history.id_gamemodel,
+        nb_rounds = history.nb_rounds,
+        won = history.won,
+        score = history.score,
+        cards = history.cards,
+        associations = history.associations
+    )
+    db.add(db_history)
+    db.commit()
+    db.refresh(db_history)
+    return db_history
+
+def get_history_by_id(db: Session, id_history: int):
+    return db.query(models.History).filter(models.History.id_history == id_history).first()
+
+def get_all_history(db: Session):
+    return db.query(models.History).all()
+
+def get_history_by_user(db: Session, username: str):
+    return db.query(models.History).filter(models.History.username == username).all()
+
+def delete_history_by_id(db: Session, id_history: int):
+    history = db.query(models.History).filter(models.History.id_history == id_history).first()
+    db.delete(history)
+    db.commit()
+    return history
+
