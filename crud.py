@@ -147,8 +147,9 @@ def get_gamemodel(db: Session, id_gamemodel: int):
     return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
 
 def get_words(db: Session):
+    secure_random = random.SystemRandom()
     words = db.query(models.Word.word).all()
-    random.shuffle(words)
+    secure_random.shuffle(words)
     selected_words = words[0:25]
     return selected_words
 
@@ -172,7 +173,8 @@ def create_cards_from_words(db: Session, words: List[schemas.Word], gamemodelId:
         )
         create_card(db, card)
         cards.append(card)
-    random.shuffle(cards)
+    secure_random = random.SystemRandom()
+    secure_random.shuffle(cards)
     return cards
 
 def delete_cards_by_gamemodel(db: Session, id_gamemodel: int):
@@ -200,7 +202,8 @@ def get_gamemodel_cards(db: Session, id_gamemodel: int):
         cardsWord.append(schemas.CardDisplayed(
             word = card.word
         ))
-    random.shuffle(cardsWord)
+    secure_random = random.SystemRandom()
+    secure_random.shuffle(cardsWord)
     return schemas.GameModelWithCards(
         id_gamemodel = gamemodel.id_gamemodel,
         title = gamemodel.title,

@@ -71,8 +71,8 @@ def get_card(gameModel: int, word: str, db: Session = Depends(get_db)):
     return crud.get_card(db=db, gameModel=gameModel, word=word)
 
 @app.get("/association/{gameModel}/{key_word}")
-def get_association(gameModel, key_word):
-    return crud.get_association(gameModel=gameModel, key_word=key_word)
+def get_association(gameModel, key_word, db: Session = Depends(get_db)):
+    return crud.get_association(db=db, gameModel=gameModel, key_word=key_word)
 
 @app.post("/association", response_model=schemas.AssociationInDB)
 def create_association(
