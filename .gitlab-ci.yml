@@ -1,6 +1,7 @@
 stages:
-    - sonarqube-check
     - run_pytests
+    - sonarqube-check
+    
 
 sonarqube-check:
   stage: sonarqube-check
