@@ -66,13 +66,13 @@ def create_user(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-@app.get("/card/{gameModel}/{word}", response_model=schemas.Card)
-def get_card(gameModel: int, word: str, db: Session = Depends(get_db)):
-    return crud.get_card(db=db, gameModel=gameModel, word=word)
+@app.get("/card/{gamemodel}/{word}", response_model=schemas.Card)
+def get_card(gamemodel: int, word: str, db: Session = Depends(get_db)):
+    return crud.get_card(db=db, gamemodel=gamemodel, word=word)
 
-@app.get("/association/{gameModel}/{key_word}")
-def get_association(gameModel, key_word, db: Session = Depends(get_db)):
-    return crud.get_association(db=db, gameModel=gameModel, key_word=key_word)
+@app.get("/association/{gamemodel}/{key_word}")
+def get_association(gamemodel, key_word, db: Session = Depends(get_db)):
+    return crud.get_association(db=db, gamemodel=gamemodel, key_word=key_word)
 
 @app.post("/association", response_model=schemas.AssociationInDB)
 def create_association(
@@ -82,7 +82,7 @@ def create_association(
 ):
     created_association = crud.create_association(db=db, association=association)
     for card in cards:
-        crud.set_association_card(db=db, gameModel=association.id_gamemodel, word=card.word, id_association=created_association.id_association)
+        crud.set_association_card(db=db, gamemodel=association.id_gamemodel, word=card.word, id_association=created_association.id_association)
     return created_association
 
 @app.delete("/association")
@@ -99,26 +99,26 @@ def delete_association(
            detail="L'association n'existe pas"
        )
 
-@app.get("/{idgameModel}/associations", response_model=list[schemas.AssociationWithCount])
+@app.get("/{id_gamemodel}/associations", response_model=list[schemas.AssociationWithCount])
 def get_game_model_associations(
-    idgameModel:int,
+    id_gamemodel:int,
     db: Session = Depends(get_db)
 ):
     try:
-        return crud.get_associations_game_model(id_gameModel=idgameModel, db=db)
+        return crud.get_associations_game_model(id_gamemodel=id_gamemodel, db=db)
     except:
        raise HTTPException(
            status_code=status.HTTP_404_NOT_FOUND,
            detail="Le gamemodel n'existe pas"
        )
     
-@app.get("/{idgameModel}/resume_associations", response_model=list[schemas.AssociationWithCards])
+@app.get("/{id_gamemodel}/resume_associations", response_model=list[schemas.AssociationWithCards])
 def get_game_model_associations(
-    idgameModel:int,
+    id_gamemodel:int,
     db: Session = Depends(get_db)
 ):
     try:
-        return crud.get_associations_game_model(id_gameModel=idgameModel, db=db, showCards=True)
+        return crud.get_associations_game_model(id_gamemodel=id_gamemodel, db=db, show_cards=True)
     except:
        raise HTTPException(
            status_code=status.HTTP_404_NOT_FOUND,
@@ -192,14 +192,14 @@ def get_statistics(
     user: schemas.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db)
 ):
-    nbGames = crud.get_nb_game_by_username(db=db, user=user)
-    percentageSuccess = crud.get_percentage_success_by_username(db=db, user=user)
-    avgNbRounds = crud.get_avg_nb_rounds_by_username(db=db, user=user)
+    nb_games = crud.get_nb_game_by_username(db=db, user=user)
+    percentage_success = crud.get_percentage_success_by_username(db=db, user=user)
+    avg_nb_rounds = crud.get_avg_nb_rounds_by_username(db=db, user=user)
 
     statistics = {
-        "nbGames": nbGames,
-        "percentageSuccess": percentageSuccess,
-        "avgNbRounds": avgNbRounds
+        "nb_games": nb_games,
+        "percentage_success": percentage_success,
+        "avg_nb_rounds": avg_nb_rounds
     }
     return statistics
 

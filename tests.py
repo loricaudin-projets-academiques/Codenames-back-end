@@ -114,9 +114,9 @@ def test_get_statistics(auth_headers):
     response = client.get("/statistics", headers=auth_headers)
     assert response.status_code == 200
     data = response.json()
-    assert "nbGames" in data
-    assert "percentageSuccess" in data
-    assert "avgNbRounds" in data
+    assert "nb_games" in data
+    assert "percentage_success" in data
+    assert "avg_nb_rounds" in data
 
 def test_get_games():
     response = client.get("/games")

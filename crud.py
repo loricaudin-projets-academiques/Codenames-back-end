@@ -37,7 +37,7 @@ def create_association(db: Session, association: schemas.AssociationInDB):
         key_word = association.key_word,
     )
     try:
-        get_game_model(db=db ,id_gameModel=association.id_gamemodel)
+        get_game_model(db=db ,id_gamemodel=association.id_gamemodel)
     except:
         raise HTTPException(status_code=404, detail="GameModel not found")
     
@@ -49,29 +49,29 @@ def create_association(db: Session, association: schemas.AssociationInDB):
 def get_association_by_id(db:Session, id_association:int):
     return db.query(models.Association).filter(models.Association.id_association == id_association).first()
 
-def get_association(db:Session, gameModel:int, key_word: str):
-    return db.query(models.Association).filter(db.and_(models.Association.id_gamemodel == gameModel,  models.Association.key_word == key_word)).first()
+def get_association(db:Session, gamemodel:int, key_word: str):
+    return db.query(models.Association).filter(db.and_(models.Association.id_gamemodel == gamemodel,  models.Association.key_word == key_word)).first()
 
 def get_user_by_id(db:Session, username:str):
     return db.query(models.User).filter(models.User.username == username).first()
 
-def get_card(db: Session, gameModel: int, word: str):
-    return db.query(models.Card).filter(and_(models.Card.gamemodel == gameModel, models.Card.word == word)).first()
+def get_card(db: Session, gamemodel: int, word: str):
+    return db.query(models.Card).filter(and_(models.Card.gamemodel == gamemodel, models.Card.word == word)).first()
 
-def get_game_model(db: Session, id_gameModel):
+def get_game_model(db: Session, id_gamemodel):
     try :
-        return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gameModel).first()
+        return db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
     except : 
         raise ValueError()
     
-def get_associations_game_model(db: Session, id_gameModel: int, showCards: bool = False):
+def get_associations_game_model(db: Session, id_gamemodel: int, show_cards: bool = False):
     try:
-        associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gameModel).all()
-        returnList = []
+        associations = db.query(models.Association).filter(models.Association.id_gamemodel == id_gamemodel).all()
+        return_list = []
         for asso in associations:
-            if(showCards):
+            if(show_cards):
                 cards = get_cards_by_association(db=db, id_association=asso.id_association)
-                returnList.append(schemas.AssociationWithCards(
+                return_list.append(schemas.AssociationWithCards(
                     id_association=asso.id_association,
                     key_word=asso.key_word,
                     id_gamemodel=asso.id_gamemodel,
@@ -79,13 +79,13 @@ def get_associations_game_model(db: Session, id_gameModel: int, showCards: bool 
                 ))
             else:
                 count = db.query(models.Card).filter(models.Card.id_association == asso.id_association).count()
-                returnList.append(schemas.AssociationWithCount(
+                return_list.append(schemas.AssociationWithCount(
                     id_association=asso.id_association,
                     key_word=asso.key_word,
                     id_gamemodel=asso.id_gamemodel,
                     count=count
                 ))
-        return returnList
+        return return_list
     except:
        raise ValueError()
 
@@ -98,8 +98,8 @@ def get_cards_by_association(db: Session, id_association: int):
         ))
     return returned_cards
 
-def set_association_card(db: Session, word, gameModel, id_association):
-    db.query(models.Card).filter(and_(models.Card.gamemodel == gameModel, models.Card.word == word)).\
+def set_association_card(db: Session, word, gamemodel, id_association):
+    db.query(models.Card).filter(and_(models.Card.gamemodel == gamemodel, models.Card.word == word)).\
         update({"id_association": id_association}, synchronize_session='evaluate')
     db.commit()
 
@@ -121,22 +121,22 @@ def delete_user_by_id(db, username:str):
     return db_user
 
 def create_gamemodel(db: Session, username: str):
-    gameModel = models.GameModel(
+    gamemodel = models.GameModel(
         username = username,
         creation_date = datetime.now()
     )
-    db.add(gameModel)
+    db.add(gamemodel)
     db.commit()
     words = get_words(db)
-    cards = create_cards_from_words(db, words, gameModel.id_gamemodel)
-    gameModelWithCards = schemas.GameModelWithCardsVisible(
-        id_gamemodel=gameModel.id_gamemodel,
-        title=gameModel.title,
-        username=gameModel.username,
-        creation_date=gameModel.creation_date,
+    cards = create_cards_from_words(db, words, gamemodel.id_gamemodel)
+    gamemodel_with_cards = schemas.GameModelWithCardsVisible(
+        id_gamemodel=gamemodel.id_gamemodel,
+        title=gamemodel.title,
+        username=gamemodel.username,
+        creation_date=gamemodel.creation_date,
         cards=cards
     )
-    return gameModelWithCards
+    return gamemodel_with_cards
 
 def update_title_game_model(db: Session, id_gamemodel: int, title: str):
     db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).\
@@ -153,23 +153,23 @@ def get_words(db: Session):
     selected_words = words[0:25]
     return selected_words
 
-def create_cards_from_words(db: Session, words: List[schemas.Word], gamemodelId: int):
+def create_cards_from_words(db: Session, words: List[schemas.Word], id_gamemodel: int):
     cards = []
-    agentsRemaining = 7
-    assassingAssigned = False
+    agents_remaining = 7
+    assassing_assigned = False
     for word in words:
-        if not assassingAssigned:
-            type = "ASSASSINGCARD"
-            assassingAssigned = True
-        elif agentsRemaining > 0:
-            type = "AGENTCARD"
-            agentsRemaining -= 1
+        if not assassing_assigned:
+            card_type = "ASSASSINGCARD"
+            assassing_assigned = True
+        elif agents_remaining > 0:
+            card_type = "AGENTCARD"
+            agents_remaining -= 1
         else:
-            type = "KEYCARD"
+            card_type = "KEYCARD"
         card = schemas.CardInDb(
             word = word.word,
-            type = type,
-            gamemodel = gamemodelId
+            type = card_type,
+            gamemodel = id_gamemodel
         )
         create_card(db, card)
         cards.append(card)
@@ -197,47 +197,47 @@ def delete_gamemodel(db: Session, id_gamemodel: int):
 def get_gamemodel_cards(db: Session, id_gamemodel: int):
     gamemodel = db.query(models.GameModel).filter(models.GameModel.id_gamemodel == id_gamemodel).first()
     cards = db.query(models.Card).filter(models.Card.gamemodel == id_gamemodel).all()
-    cardsWord: list[schemas.CardDisplayed] = []
+    cards_words: list[schemas.CardDisplayed] = []
     for card in cards:
-        cardsWord.append(schemas.CardDisplayed(
+        cards_words.append(schemas.CardDisplayed(
             word = card.word
         ))
     secure_random = random.SystemRandom()
-    secure_random.shuffle(cardsWord)
+    secure_random.shuffle(cards_words)
     return schemas.GameModelWithCards(
         id_gamemodel = gamemodel.id_gamemodel,
         title = gamemodel.title,
         username = gamemodel.username,
         creation_date= gamemodel.creation_date,
-        cards = cardsWord
+        cards = cards_words
     )
     
 def get_nb_game_by_username(db: Session, user: schemas.User) -> int:
     username: str = user.username
-    nbGames = db.query(models.Game).filter(models.Game.username == username).count()
-    return nbGames
+    nb_games = db.query(models.Game).filter(models.Game.username == username).count()
+    return nb_games
 
 def get_percentage_success_by_username(db: Session, user: schemas.User) -> int:
     username: str = user.username
-    nbSuccess = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).count()
-    nbFailed = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 0).count()
-    if nbSuccess + nbFailed != 0:
-        percentageSuccess = (nbSuccess * 100) // (nbSuccess + nbFailed)
+    nb_success = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).count()
+    nb_failed = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 0).count()
+    if nb_success + nb_failed != 0:
+        percentage_success = (nb_success * 100) // (nb_success + nb_failed)
     else:
-        percentageSuccess = 0
-    return percentageSuccess
+        percentage_success = 0
+    return percentage_success
 
 def get_avg_nb_rounds_by_username(db: Session, user: schemas.User) -> int:
     username: str = user.username
-    histGamesUser = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).all()
-    avgNbRounds = 0
+    hist_games_user = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).all()
+    avg_nb_rounds = 0
 
-    if len(histGamesUser) > 0:
-        for history in histGamesUser:
-            avgNbRounds = avgNbRounds + history.nb_rounds
-        avgNbRounds = avgNbRounds // len(histGamesUser)
+    if len(hist_games_user) > 0:
+        for history in hist_games_user:
+            avg_nb_rounds = avg_nb_rounds + history.nb_rounds
+        avg_nb_rounds = avg_nb_rounds // len(hist_games_user)
 
-    return avgNbRounds
+    return avg_nb_rounds
 
 def create_history(db: Session, history: schemas.History):
     db_history = models.History(
@@ -276,8 +276,8 @@ def get_all_games(db: Session):
 
 def delete_user(db: Session, user: schemas.User):
     history = get_history_by_user(db=db, username=user.username)
-    for historyElement in history:
-        db.delete(historyElement)
+    for history_element in history:
+        db.delete(history_element)
     games = db.query(models.Game).filter(models.Game.username == user.username)
     for game in games:
         db.delete(game)
