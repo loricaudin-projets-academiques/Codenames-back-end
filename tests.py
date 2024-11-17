@@ -123,6 +123,36 @@ def test_get_games():
     assert response.status_code == 200
     assert isinstance(response.json(), list)
 
+def test_create_user_duplicate():
+    user_data = {"username": "userTest", "password": "password"}
+    response = client.post("/register/", json=user_data)
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Le nom d'utilisateur est déjà pris"
+
+def test_login_invalid_credentials():
+    response = client.post("/token", data={"username": "invalidUser", "password": "wrongPassword"})
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Mauvais mot de passe ou nom d'utilisateur"
+
+def test_read_users_me_no_token():
+    response = client.get("/users/me")
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Not authenticated"
+
+def test_create_association_invalid_data(auth_headers):
+    invalid_association_data = {"association": {}, "cards": []}  # Données invalides
+    response = client.post("/association", json=invalid_association_data, headers=auth_headers)
+    assert response.status_code == 422
+
+def test_delete_association_invalid_id():
+    response = client.delete("/association?id_association=9999999")  # ID inexistant
+    assert response.status_code == 404
+    assert response.json()["detail"] == "L'association n'existe pas"
+
+def test_delete_user_no_token():
+    response = client.delete("/user/me")
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Not authenticated"
 
 def test_delete_user(auth_headers):
     user_before_delete = client.get("/users/me", headers=auth_headers)
