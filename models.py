@@ -24,7 +24,7 @@ class Game(Base):
     username = Column(String, ForeignKey("users.username"))
     nb_rounds = Column(Integer)
     date = Column(Date)
-    won = Column(Integer)
+    won = Column(Boolean)
 
 class Association(Base):
     __tablename__ = "association"

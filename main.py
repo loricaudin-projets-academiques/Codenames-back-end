@@ -193,7 +193,7 @@ def get_statistics(
     db: Session = Depends(get_db)
 ):
     nb_games = crud.get_nb_game_by_username(db=db, user=user)
-    percentage_success = crud.get_percentage_success_by_username(db=db, user=user)
+    percentage_success = crud.get_percentage_success_by_username(db=db, user=user, nb_games=nb_games)
     avg_nb_rounds = crud.get_avg_nb_rounds_by_username(db=db, user=user)
 
     statistics = {

@@ -50,7 +50,7 @@ def get_association_by_id(db:Session, id_association:int):
     return db.query(models.Association).filter(models.Association.id_association == id_association).first()
 
 def get_association(db:Session, gamemodel:int, key_word: str):
-    return db.query(models.Association).filter(db.and_(models.Association.id_gamemodel == gamemodel,  models.Association.key_word == key_word)).first()
+    return db.query(models.Association).filter(and_(models.Association.id_gamemodel == gamemodel,  models.Association.key_word == key_word)).first()
 
 def get_user_by_id(db:Session, username:str):
     return db.query(models.User).filter(models.User.username == username).first()
@@ -212,24 +212,23 @@ def get_gamemodel_cards(db: Session, id_gamemodel: int):
         cards = cards_words
     )
     
-def get_nb_game_by_username(db: Session, user: schemas.User) -> int:
+def get_nb_game_by_username(db: Session, user: schemas.User):
     username: str = user.username
     nb_games = db.query(models.Game).filter(models.Game.username == username).count()
     return nb_games
 
-def get_percentage_success_by_username(db: Session, user: schemas.User) -> int:
+def get_percentage_success_by_username(db: Session, user: schemas.User, nb_games=int) -> float:
     username: str = user.username
-    nb_success = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).count()
-    nb_failed = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 0).count()
-    if nb_success + nb_failed != 0:
-        percentage_success = (nb_success * 100) // (nb_success + nb_failed)
+    nb_success = db.query(models.Game).filter(and_(models.Game.username == username, models.Game.won == True)).count()
+    if nb_games != 0:
+        percentage_success = (nb_success * 100) / nb_games
     else:
         percentage_success = 0
     return percentage_success
 
 def get_avg_nb_rounds_by_username(db: Session, user: schemas.User) -> int:
     username: str = user.username
-    hist_games_user = db.query(models.Game).filter(models.Game.username == username and models.Game.won == 1).all()
+    hist_games_user = db.query(models.Game).filter(and_(models.Game.username == username, models.Game.won == True)).all()
     avg_nb_rounds = 0
 
     if len(hist_games_user) > 0:
